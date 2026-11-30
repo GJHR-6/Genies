@@ -6,6 +6,7 @@ import { cargarSugeridosDelDia } from "@/lib/sugeridos";
 import { CuadroCompleto, cargarDatosBatidas } from "../cuadros/cuadro-completo";
 import { BotonImprimir } from "../cuadros/boton-imprimir";
 import { ordenarSucursales } from "@/lib/orden-sucursales";
+import { veTodasLasSucursales } from "@/lib/roles";
 import { normalizarAnterior } from "@/lib/cola-offline";
 import { ChipColorDia } from "@/components/color-dia";
 
@@ -23,7 +24,8 @@ export default async function HistorialPage({
 
   if (!perfil) return null;
 
-  const esAdmin = perfil.rol === "admin";
+  // Administración y supervisión ven todas las sucursales.
+  const esAdmin = veTodasLasSucursales(perfil.rol);
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(params.fecha ?? "")
     ? (params.fecha as string)
     : hoyTegucigalpa();

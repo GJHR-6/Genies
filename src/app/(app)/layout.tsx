@@ -8,12 +8,14 @@ import { ChipColorDia } from "@/components/color-dia";
 import { MenuPrincipal } from "@/components/menu-principal";
 import { rutaInicio } from "@/lib/roles";
 import { AnchoPagina } from "@/components/ancho-pagina";
+import { RolProvider } from "@/components/rol";
 
 const NOMBRE_ROL: Record<string, string> = {
   admin: "Administración",
   principal: "Principal",
   tienda: "Tienda",
   despacho: "Despacho",
+  supervisor: "Supervisión",
 };
 
 export default async function AppLayout({
@@ -42,7 +44,7 @@ export default async function AppLayout({
   }
 
   const subtitulo =
-    perfil.rol === "admin" || perfil.rol === "despacho"
+    perfil.rol === "admin" || perfil.rol === "despacho" || perfil.rol === "supervisor"
       ? NOMBRE_ROL[perfil.rol]
       : perfil.sucursalNombre ?? NOMBRE_ROL[perfil.rol];
 
@@ -92,7 +94,7 @@ export default async function AppLayout({
         </AnchoPagina>
       </header>
       <AnchoPagina como="main" className="flex flex-1 flex-col p-4 print:max-w-none print:p-0">
-        {children}
+        <RolProvider rol={perfil.rol}>{children}</RolProvider>
       </AnchoPagina>
     </div>
   );

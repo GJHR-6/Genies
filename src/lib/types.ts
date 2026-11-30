@@ -487,6 +487,48 @@ export type Database = {
           },
         ]
       }
+      registro_cambios: {
+        Row: {
+          accion: string
+          cambios: Json
+          cuando: string
+          fecha: string | null
+          id: number
+          producto_id: number | null
+          rol: string | null
+          sucursal_id: number | null
+          tabla: string
+          usuario: string | null
+          usuario_id: string | null
+        }
+        Insert: {
+          accion: string
+          cambios: Json
+          cuando?: string
+          fecha?: string | null
+          id?: number
+          producto_id?: number | null
+          rol?: string | null
+          sucursal_id?: number | null
+          tabla: string
+          usuario?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          accion?: string
+          cambios?: Json
+          cuando?: string
+          fecha?: string | null
+          id?: number
+          producto_id?: number | null
+          rol?: string | null
+          sucursal_id?: number | null
+          tabla?: string
+          usuario?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
       reglas_sugerido: {
         Row: {
           dia_semana: number | null
@@ -701,7 +743,7 @@ export type Database = {
     }
     Enums: {
       estado_dia: "sin_iniciar" | "en_captura" | "cerrado"
-      rol_usuario: "tienda" | "principal" | "admin" | "despacho"
+      rol_usuario: "tienda" | "principal" | "admin" | "despacho" | "supervisor"
       tipo_decoracion: "decorado" | "sin_decorar" | "na"
     }
     CompositeTypes: {
@@ -831,7 +873,7 @@ export const Constants = {
   public: {
     Enums: {
       estado_dia: ["sin_iniciar", "en_captura", "cerrado"],
-      rol_usuario: ["tienda", "principal", "admin", "despacho"],
+      rol_usuario: ["tienda", "principal", "admin", "despacho", "supervisor"],
       tipo_decoracion: ["decorado", "sin_decorar", "na"],
     },
   },

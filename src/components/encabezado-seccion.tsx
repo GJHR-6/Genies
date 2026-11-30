@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SoloParaAdmin } from "@/components/rol";
 
 /** Una pantalla dentro de un grupo (Hoy, Catálogos): se abre desde un botón. */
 export type Seccion = {
@@ -13,6 +14,8 @@ export type Seccion = {
   color: string;
   /** Orden sugerido (solo informativo: todas se pueden abrir en cualquier momento). */
   paso?: number;
+  /** Solo la ve administración (supervisor no: p. ej. Sugeridos). */
+  soloAdmin?: boolean;
 };
 
 export type Grupo = {
@@ -94,7 +97,7 @@ export function BotonesGrupo({ grupo, actual }: { grupo: Grupo; actual?: string 
       {grupo.secciones.map((s) => {
         const IconoBoton = s.icono;
         const activa = s.clave === actual;
-        return (
+        const boton = (
           <Link
             key={s.clave}
             href={s.href}
@@ -110,6 +113,7 @@ export function BotonesGrupo({ grupo, actual }: { grupo: Grupo; actual?: string 
             {s.titulo}
           </Link>
         );
+        return s.soloAdmin ? <SoloParaAdmin key={s.clave}>{boton}</SoloParaAdmin> : boton;
       })}
     </nav>
   );

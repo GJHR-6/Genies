@@ -25,6 +25,7 @@ import {
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
 import { PanelBatidas, type CambioBatida } from "./panel-batidas";
+import { useRol } from "@/components/rol";
 
 /**
  * Lo que se ve en lugar de "nada": 0, nunca una casilla vacía (16 nov). La
@@ -139,6 +140,7 @@ const CAMPO_NUMERO = "h-8 w-16 text-right tabular-nums";
 export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, principal, batidas, pedidos, mandarOverride: ajustesProp, arrastre = {} }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
+  const puedeCambiarSugerido = useRol() !== "supervisor";
   const [celdas, setCeldas] = useState(celdasProp);
   const [decorado, setDecorado] = useState(principal.decorado);
   const [sinDecorar, setSinDecorar] = useState(principal.sinDecorar);
@@ -768,6 +770,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                             celda={celdas[`${p.id}-${sucursalPrincipal.id}`]}
                             etiqueta={`Sugerido de ${nombre} en ${sucursalPrincipal.nombre}`}
                             className={cn("border-l", col())}
+                            editable={puedeCambiarSugerido}
                             {...edicionProps}
                           />
                         )}
@@ -1226,6 +1229,7 @@ function CeldaMandar({
   celda,
   etiqueta,
   className,
+  editable = true,
   edicion,
   setEdicion,
   confirmar,
@@ -1234,6 +1238,8 @@ function CeldaMandar({
   celda: CeldaSugerido | undefined;
   etiqueta: string;
   className?: string;
+  /** Solo administración cambia sugeridos (supervisión no, 30 nov). */
+  editable?: boolean;
 }) {
   if (!celda) {
     return (
@@ -1243,6 +1249,15 @@ function CeldaMandar({
       >
         —
       </td>
+    );
+  }
+  if (!editable) {
+    return (
+      <Numero
+        valor={celda.sugerido}
+        className={className}
+        titulo="El sugerido lo cambia solo administración"
+      />
     );
   }
   if (edicion?.tipo === "mandar" && edicion.clave === clave) {

@@ -268,7 +268,8 @@ export default async function RotacionPage({
     if (colorDelDia(f)) semanaLeyenda.unshift(f);
   }
 
-  const puedeElegirSucursal = perfil?.rol === "admin" || perfil?.rol === "principal";
+  const puedeElegirSucursal =
+    perfil?.rol === "admin" || perfil?.rol === "supervisor" || perfil?.rol === "principal";
 
   return (
     <section className="flex flex-col gap-4">

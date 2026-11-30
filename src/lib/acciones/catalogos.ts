@@ -170,7 +170,9 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
     user_id,
     nombre,
     rol,
-    sucursal_id: rol === "admin" ? null : v.data.sucursal_id,
+    // Solo tienda y principal llevan sucursal (con sucursal, despacho o
+    // supervisor quedarían atados a una tienda).
+    sucursal_id: rol === "tienda" || rol === "principal" ? v.data.sucursal_id : null,
   });
   if (error) return { ok: false, error: mensajeBD(error) };
 
@@ -210,7 +212,9 @@ export async function crearUsuario(
     user_id: data.user.id,
     nombre,
     rol,
-    sucursal_id: rol === "admin" ? null : v.data.sucursal_id,
+    // Solo tienda y principal llevan sucursal (con sucursal, despacho o
+    // supervisor quedarían atados a una tienda).
+    sucursal_id: rol === "tienda" || rol === "principal" ? v.data.sucursal_id : null,
   });
   if (errPerfil) {
     // Sin perfil el usuario no sirve: deshacer para poder reintentar.

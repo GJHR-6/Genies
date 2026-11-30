@@ -30,6 +30,7 @@ export const GRUPO_HOY = {
     {
       clave: "sugeridos",
       href: "/sugeridos",
+      soloAdmin: true,
       titulo: "Sugeridos",
       descripcion: "Cuánto hay que producir para cada tienda. Podés cambiar cualquier número.",
       icono: ClipboardList,

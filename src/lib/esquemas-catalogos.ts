@@ -79,7 +79,7 @@ export const esquemaReglas = z.object({
 });
 export type DatosReglas = z.input<typeof esquemaReglas>;
 
-export const ROLES = ["tienda", "principal", "admin", "despacho"] as const;
+export const ROLES = ["tienda", "principal", "admin", "despacho", "supervisor"] as const;
 
 const perfilBase = {
   nombre: textoRequerido("el nombre"),
@@ -87,7 +87,7 @@ const perfilBase = {
   sucursal_id: idOpcional,
 };
 
-/** Tienda y principal necesitan sucursal; admin y despacho no. */
+/** Tienda y principal necesitan sucursal; admin, despacho y supervisor no. */
 function exigirSucursal(
   datos: { rol: (typeof ROLES)[number]; sucursal_id: number | null },
   ctx: z.RefinementCtx

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { esRutaAdmin, esRutaDespacho, rutaInicio } from "@/lib/roles";
+import { esRutaDespacho, puedeAbrir, rutaInicio } from "@/lib/roles";
 import type { Database } from "@/lib/types";
 
 /**
@@ -8,7 +8,8 @@ import type { Database } from "@/lib/types";
  * sincronizadas y protege rutas:
  *  - sin sesión → /login (conservando la URL de retorno en ?next=)
  *  - con sesión en /login → pantalla inicial según rol
- *  - rutas de admin → exigen rol admin (además del RLS en la BD)
+ *  - rutas del día → admin o supervisor; configuración → solo admin
+ *    (además del RLS en la BD)
  *  - rol despacho → solo «Lo que no se mandó» (/envios)
  */
 export async function updateSession(request: NextRequest) {
@@ -80,7 +81,7 @@ export async function updateSession(request: NextRequest) {
     if (!esRutaDespacho(pathname)) return redirigir("/envios");
     return supabaseResponse;
   }
-  if (esRutaAdmin(pathname) && rol !== "admin") return redirigir("/captura");
+  if (!puedeAbrir(rol, pathname)) return redirigir(rutaInicio(rol));
 
   return supabaseResponse;
 }
