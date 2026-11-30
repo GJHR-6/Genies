@@ -180,7 +180,7 @@ La cocina no tiene tablet: se quitó `/cocina`, «Enviar a cocina / Quitar de la
 - **Pestaña Despacho del cuadro completo** (26 nov): solo las cinco tiendas con su CM y «Total a enviar» (suma de `mandar` de las tiendas, sin los cambios; también en el total de cada sección). Deco, Inv/Total, Saldo y la columna Principal pasan a verse solo en «Todo» (`col()` sin grupos); Sin deco queda en Producción. Al imprimir siguen todas las columnas. CHOCOLATE CRISPIE / FUDGE 10 ahora lleva decoración.
 
 - **Sugerido en el inventario de las tiendas** (26 nov): arriba a la izquierda de cada producto, chico, «Sugerido: N» = objetivo de hoy (el del día de la semana manda sobre el general) − saldo inicial, nunca < 0 (lo que debería llegarle de ingreso). Se calcula en `captura/page.tsx` desde `reglas_sugerido` (lectura abierta por RLS); solo productos con objetivo y solo tiendas (no Principal).
-- **Documento de funciones de administración** (26 nov): https://claude.ai/artifact/BHURVnkphxBHe9esHEZsQY (Claude Docs).
+- **Manuales por tipo de usuario** (Claude Docs, 30 nov): Administración https://claude.ai/artifact/BHURVnkphxBHe9esHEZsQY (antes «funciones de administración»; incluye la tabla de roles y el Registro de cambios) · Supervisión https://claude.ai/artifact/UaosXvRHsojEefx41bt461 · Despacho https://claude.ai/artifact/PtmSwnSQ4XWJD1Zm2i19kL · Principal https://claude.ai/artifact/RB79pqmHCUBxK1XqGg8GFZ · Tiendas https://claude.ai/artifact/14FZdNnsN8EuDB8YySCwko. El manual general viejo (https://claude.ai/artifact/VfwCZTmYxM4cnFnJr1etQr) queda como borrador de referencia. Mantenerlos al día con cada cambio.
 
 - **Ver la contraseña en el login** (27 nov): botón con un ojo dentro de la casilla («Ver contraseña» / «Ocultar contraseña»); arranca oculta.
 
