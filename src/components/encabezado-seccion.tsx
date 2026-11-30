@@ -31,9 +31,12 @@ export function EncabezadoSeccion({
   actual,
   children,
   detalle,
+  sinBotones = false,
 }: {
   grupo: Grupo;
   actual: string;
+  /** Sin la fila de botones a las demás pantallas del grupo (rol despacho). */
+  sinBotones?: boolean;
   /** Botones de acción a la derecha del título. */
   children?: React.ReactNode;
   /** Información extra bajo la descripción (fecha, color del día…). */
@@ -44,7 +47,7 @@ export function EncabezadoSeccion({
 
   return (
     <div className="flex flex-col gap-4 print:hidden">
-      <BotonesGrupo grupo={grupo} actual={actual} />
+      {!sinBotones && <BotonesGrupo grupo={grupo} actual={actual} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">

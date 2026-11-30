@@ -701,7 +701,7 @@ export type Database = {
     }
     Enums: {
       estado_dia: "sin_iniciar" | "en_captura" | "cerrado"
-      rol_usuario: "tienda" | "principal" | "admin"
+      rol_usuario: "tienda" | "principal" | "admin" | "despacho"
       tipo_decoracion: "decorado" | "sin_decorar" | "na"
     }
     CompositeTypes: {
@@ -831,7 +831,7 @@ export const Constants = {
   public: {
     Enums: {
       estado_dia: ["sin_iniciar", "en_captura", "cerrado"],
-      rol_usuario: ["tienda", "principal", "admin"],
+      rol_usuario: ["tienda", "principal", "admin", "despacho"],
       tipo_decoracion: ["decorado", "sin_decorar", "na"],
     },
   },

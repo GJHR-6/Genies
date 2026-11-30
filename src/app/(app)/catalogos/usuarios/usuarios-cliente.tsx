@@ -54,12 +54,18 @@ const ROLES: { valor: RolUsuario; etiqueta: string; descripcion: string }[] = [
     etiqueta: "Administración",
     descripcion: "Ve todas las sucursales, sugeridos, cuadros y catálogos.",
   },
+  {
+    valor: "despacho",
+    etiqueta: "Despacho",
+    descripcion: "Solo anota lo que no se mandó a cada tienda.",
+  },
 ];
 
 const ESTILO_ROL: Record<RolUsuario, string> = {
   admin: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
   principal: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
   tienda: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
+  despacho: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
 };
 
 function iniciales(texto: string) {
@@ -253,7 +259,9 @@ function FormularioPerfil({
     const perfil = {
       nombre,
       rol,
-      sucursal_id: rol === "admin" ? null : sucursalId,
+      // Admin y despacho van sin sucursal (despacho con sucursal podría
+      // escribir el inventario de esa tienda).
+      sucursal_id: rol === "admin" || rol === "despacho" ? null : sucursalId,
     };
     ejecutar(
       () =>
@@ -351,7 +359,7 @@ function FormularioPerfil({
           })}
         </fieldset>
 
-        {rol !== "admin" && (
+        {(rol === "tienda" || rol === "principal") && (
           <Campo etiqueta="Sucursal" htmlFor="usr-sucursal">
             <Selector
               id="usr-sucursal"
