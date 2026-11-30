@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SoloParaAdmin } from "@/components/rol";
 import type { Seccion } from "@/components/encabezado-seccion";
 
 export type EstadoTarjeta = {
@@ -34,7 +35,7 @@ export function TarjetasGrupo({
         const Icono = s.icono;
         const estado = estados?.[s.clave];
         const resaltar = destacada === s.clave;
-        return (
+        const tarjeta = (
           <Link
             key={s.clave}
             href={s.href}
@@ -90,6 +91,7 @@ export function TarjetasGrupo({
             </div>
           </Link>
         );
+        return s.soloAdmin ? <SoloParaAdmin key={s.clave}>{tarjeta}</SoloParaAdmin> : tarjeta;
       })}
     </div>
   );

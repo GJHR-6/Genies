@@ -55,6 +55,11 @@ const ROLES: { valor: RolUsuario; etiqueta: string; descripcion: string }[] = [
     descripcion: "Ve todas las sucursales, sugeridos, cuadros y catálogos.",
   },
   {
+    valor: "supervisor",
+    etiqueta: "Supervisión",
+    descripcion: "Lleva el día cuando la dueña no está: cuadros, impresión, cerrar y reabrir días. Sin catálogos ni sugeridos.",
+  },
+  {
     valor: "despacho",
     etiqueta: "Despacho",
     descripcion: "Solo anota lo que no se mandó a cada tienda.",
@@ -66,6 +71,7 @@ const ESTILO_ROL: Record<RolUsuario, string> = {
   principal: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
   tienda: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
   despacho: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+  supervisor: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
 };
 
 function iniciales(texto: string) {
@@ -261,7 +267,7 @@ function FormularioPerfil({
       rol,
       // Admin y despacho van sin sucursal (despacho con sucursal podría
       // escribir el inventario de esa tienda).
-      sucursal_id: rol === "admin" || rol === "despacho" ? null : sucursalId,
+      sucursal_id: rol === "tienda" || rol === "principal" ? sucursalId : null,
     };
     ejecutar(
       () =>

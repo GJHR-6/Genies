@@ -49,6 +49,17 @@ const MENU: Record<RolUsuario, Item[]> = {
     { href: "/rotacion", etiqueta: "Rotación", icono: RotateCcw },
     { href: "/historial", etiqueta: "Historial", icono: History },
   ],
+  // Supervisor: el día de producción, sin catálogos (30 nov).
+  supervisor: [
+    {
+      href: "/hoy",
+      etiqueta: "Hoy",
+      icono: House,
+      incluye: ["/dashboard", "/cuadros", "/envios"],
+    },
+    { href: "/rotacion", etiqueta: "Rotación", icono: RotateCcw },
+    { href: "/historial", etiqueta: "Historial", icono: History },
+  ],
   // Despacho solo anota lo que no se mandó (30 nov).
   despacho: [{ href: "/envios", etiqueta: "Lo que no se mandó", icono: PackageX }],
 };
