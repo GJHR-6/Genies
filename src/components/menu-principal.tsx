@@ -7,6 +7,7 @@ import {
   History,
   House,
   RotateCcw,
+  ScrollText,
   PackageX,
   Settings2,
   type LucideIcon,
@@ -38,6 +39,8 @@ const MENU: Record<RolUsuario, Item[]> = {
     },
     { href: "/rotacion", etiqueta: "Rotación", icono: RotateCcw },
     { href: "/historial", etiqueta: "Historial", icono: History },
+    // Quién cambió qué y cuándo (30 nov).
+    { href: "/cambios", etiqueta: "Cambios", icono: ScrollText },
   ],
   principal: [
     { href: "/captura", etiqueta: "Inventario", icono: ClipboardPen },

@@ -40,7 +40,7 @@ test("el admin entra a «Hoy» con las 4 tarjetas y una sugerencia", async ({ pa
 
   const menu = page.getByRole("navigation", { name: "Menú principal" });
   await expect(menu.getByRole("link", { name: "Hoy" })).toHaveAttribute("aria-current", "page");
-  await expect(menu.getByRole("link")).toHaveText(["Hoy", "Catálogos", "Rotación", "Historial"]);
+  await expect(menu.getByRole("link")).toHaveText(["Hoy", "Catálogos", "Rotación", "Historial", "Cambios"]);
 });
 
 test("cada tarjeta abre su pantalla directo, en cualquier orden", async ({ page }) => {
