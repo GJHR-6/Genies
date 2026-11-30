@@ -7,6 +7,7 @@ import {
   History,
   House,
   RotateCcw,
+  PackageX,
   Settings2,
   type LucideIcon,
 } from "lucide-react";
@@ -48,6 +49,8 @@ const MENU: Record<RolUsuario, Item[]> = {
     { href: "/rotacion", etiqueta: "Rotación", icono: RotateCcw },
     { href: "/historial", etiqueta: "Historial", icono: History },
   ],
+  // Despacho solo anota lo que no se mandó (30 nov).
+  despacho: [{ href: "/envios", etiqueta: "Lo que no se mandó", icono: PackageX }],
 };
 
 const coincide = (pathname: string, ruta: string) =>

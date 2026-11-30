@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { esRutaAdmin, rutaInicio } from "@/lib/roles";
+import { esRutaAdmin, esRutaDespacho, rutaInicio } from "@/lib/roles";
 import type { Database } from "@/lib/types";
 
 /**
@@ -9,6 +9,7 @@ import type { Database } from "@/lib/types";
  *  - sin sesión → /login (conservando la URL de retorno en ?next=)
  *  - con sesión en /login → pantalla inicial según rol
  *  - rutas de admin → exigen rol admin (además del RLS en la BD)
+ *  - rol despacho → solo «Lo que no se mandó» (/envios)
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -65,18 +66,21 @@ export async function updateSession(request: NextRequest) {
     return redirigir("/login", next);
   }
 
-  // Con sesión: el rol solo se consulta cuando la ruta lo requiere
-  if (esRutaPublica || esRutaAdmin(pathname)) {
-    const { data: perfil } = await supabase
-      .from("perfiles")
-      .select("rol")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    const rol = perfil?.rol ?? "tienda";
+  // Con sesión: el rol se consulta en cada pantalla (despacho solo puede
+  // abrir /envios; las rutas de admin exigen admin).
+  const { data: perfil } = await supabase
+    .from("perfiles")
+    .select("rol")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const rol = perfil?.rol ?? "tienda";
 
-    if (esRutaPublica) return redirigir(rutaInicio(rol));
-    if (rol !== "admin") return redirigir("/captura");
+  if (esRutaPublica) return redirigir(rutaInicio(rol));
+  if (rol === "despacho") {
+    if (!esRutaDespacho(pathname)) return redirigir("/envios");
+    return supabaseResponse;
   }
+  if (esRutaAdmin(pathname) && rol !== "admin") return redirigir("/captura");
 
   return supabaseResponse;
 }

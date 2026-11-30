@@ -13,6 +13,7 @@ const NOMBRE_ROL: Record<string, string> = {
   admin: "Administración",
   principal: "Principal",
   tienda: "Tienda",
+  despacho: "Despacho",
 };
 
 export default async function AppLayout({
@@ -41,8 +42,8 @@ export default async function AppLayout({
   }
 
   const subtitulo =
-    perfil.rol === "admin"
-      ? NOMBRE_ROL.admin
+    perfil.rol === "admin" || perfil.rol === "despacho"
+      ? NOMBRE_ROL[perfil.rol]
       : perfil.sucursalNombre ?? NOMBRE_ROL[perfil.rol];
 
   return (

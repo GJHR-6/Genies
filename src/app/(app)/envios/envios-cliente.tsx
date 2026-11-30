@@ -30,6 +30,7 @@ type EstadoFila = "guardando" | "guardado" | "error";
 const clave = (sucursalId: number, productoId: number) => `${sucursalId}-${productoId}`;
 
 export function EnviosCliente({
+  soloEnvios = false,
   fecha,
   anterior,
   fechaLegible,
@@ -38,6 +39,8 @@ export function EnviosCliente({
   nombresTienda,
   registrosIniciales,
 }: {
+  /** Usuario de despacho: sin botones a las demás pantallas del día. */
+  soloEnvios?: boolean;
   fecha: string;
   /** Día con producción anterior: lo que no salió ahí se suma hoy. */
   anterior: string;
@@ -174,6 +177,7 @@ export function EnviosCliente({
       <EncabezadoSeccion
         grupo={GRUPO_HOY}
         actual="envios"
+        sinBotones={soloEnvios}
         detalle={
           <>
             <span className="first-letter:uppercase">{fechaLegible}</span>

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { obtenerPerfil } from "@/lib/supabase/perfil";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { cargarSugeridosDelDia, type SugeridosDelDia } from "@/lib/sugeridos";
 import { aMandar } from "@/lib/hoja-completa";
@@ -11,7 +12,7 @@ import { EnviosCliente, type TiendaEnvio } from "./envios-cliente";
 export const dynamic = "force-dynamic";
 
 export default async function EnviosPage() {
-  const supabase = await createClient();
+  const [supabase, perfil] = await Promise.all([createClient(), obtenerPerfil()]);
   const fecha = hoyTegucigalpa();
   // Lo que no salió el día con producción anterior se suma hoy (19 nov).
   const anterior = diaProduccionAnterior(fecha);
@@ -63,6 +64,7 @@ export default async function EnviosPage() {
 
   return (
     <EnviosCliente
+      soloEnvios={perfil?.rol === "despacho"}
       fecha={fecha}
       anterior={anterior}
       fechaLegible={formatoLargo(fecha)}
