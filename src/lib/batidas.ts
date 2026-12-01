@@ -180,6 +180,15 @@ export function batidasDelCuadro(params: {
 }
 
 /**
+ * RESTANTE automático (1 dic 2026): lo sin decorar de Principal que no se
+ * decora en la batida 1 queda de restante. Ej.: 8 sin decorar y DEC 1 = 2
+ * → restante 6. Lo escrito a mano en RESTANTE manda sobre esto.
+ */
+export function restanteAutomatico(sinDecorar: number, dec1: number): number {
+  return Math.max(sinDecorar - dec1, 0);
+}
+
+/**
  * PROD automático (16 nov, sin reparto): lo que hay que producir de cada
  * producto (sugeridos − sin decorar) va entero en la batida 1; se reparte
  * en más batidas a mano en el cuadro completo. Los que solo se decoran

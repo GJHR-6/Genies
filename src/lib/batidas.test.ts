@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   batidasDelCuadro,
+  restanteAutomatico,
   batidasUsadas,
   formatoLibras,
   formatoTandas,
@@ -165,6 +166,14 @@ describe("batidasDelCuadro", () => {
       ],
     });
     expect(r.dec.get(1)?.slice(0, 4)).toEqual([0, 20, 0, 0]);
+  });
+});
+
+describe("restanteAutomatico", () => {
+  it("lo sin decorar que no se decora en la batida 1 queda de restante", () => {
+    expect(restanteAutomatico(8, 2)).toBe(6);
+    expect(restanteAutomatico(8, 8)).toBe(0);
+    expect(restanteAutomatico(3, 5)).toBe(0);
   });
 });
 
