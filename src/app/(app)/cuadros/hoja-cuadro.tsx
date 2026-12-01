@@ -21,6 +21,7 @@ import {
   batidasDelCuadro,
   batidasUsadas,
   claveBatida,
+  restanteAutomatico,
   type AjusteBatida,
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ export type DatosPrincipal = {
   id: number | null;
   sinDecorar: Record<number, number>;
   decorado: Record<number, number>;
-  /** RESTANTE (sobrantes), a mano mientras se define la fórmula. */
+  /** RESTANTE escrito a mano; si no hay, se calcula (`restanteDe`). */
   restante: Record<number, number>;
   saldo: Record<number, number>;
   cambios: Record<string, number>;
@@ -200,6 +201,20 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       }),
     [productos, batidas.prodAutomatico, sinDecorar, ajustesBatida]
   );
+  /**
+   * RESTANTE de cada producto: lo escrito a mano o, si no, lo sin decorar
+   * que no entra en la DEC 1 (1 dic: 8 sin decorar, DEC 1 = 2 → 6).
+   */
+  const restanteDe = (productoId: number): { valor: number; automatico: boolean } =>
+    restante[productoId] !== undefined
+      ? { valor: restante[productoId], automatico: false }
+      : {
+          valor: restanteAutomatico(
+            sinDecorar[productoId] ?? 0,
+            efectivas.dec.get(productoId)?.[0] ?? 0
+          ),
+          automatico: true,
+        };
   const librasDe = (productoId: number) =>
     librasProducto(batidas.libras, efectivas.prod, productoId);
   // Se ven las batidas que se usan hoy (mínimo 2) más las agregadas con
@@ -756,7 +771,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                           <CeldaPrincipal
                             campo="restante"
                             producto={p.id}
-                            valor={restante[p.id] ?? 0}
+                            valor={restanteDe(p.id).valor}
+                            automatico={restanteDe(p.id).automatico}
                             etiqueta={`Restante de ${nombre}`}
                             className={cn("border-l", col("produccion"))}
                             {...edicionProps}
@@ -796,7 +812,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                       total={paraTotal.reduce((t, f) => t + f.total, 0)}
                       dec={sumarTandas(paraTotal.map((f) => efectivas.dec.get(f.p.id)))}
                       prod={sumarTandas(paraTotal.map((f) => efectivas.prod.get(f.p.id)))}
-                      restante={paraTotal.reduce((t, f) => t + (restante[f.p.id] ?? 0), 0)}
+                      restante={paraTotal.reduce((t, f) => t + restanteDe(f.p.id).valor, 0)}
                       libras={sumarTandas(paraTotal.map((f) => librasDe(f.p.id)))}
                       numBatidas={numBatidas}
                       col={col}
@@ -1112,6 +1128,7 @@ function CeldaPrincipal({
   campo,
   producto,
   valor,
+  automatico = false,
   etiqueta,
   className,
   edicion,
@@ -1121,6 +1138,8 @@ function CeldaPrincipal({
   campo: "decorado" | "sin_decorar" | "restante";
   producto: number;
   valor: number;
+  /** Calculado por el sistema (se ve en gris); al tocarlo se escribe a mano. */
+  automatico?: boolean;
   etiqueta: string;
   className?: string;
 }) {
@@ -1138,9 +1157,12 @@ function CeldaPrincipal({
       ) : (
         <button
           type="button"
-          onClick={() => setEdicion({ tipo: campo, productoId: producto, valor: valor ? String(valor) : "" })}
-          className={cn(BOTON_CELDA, "min-h-8")}
-          aria-label={`${etiqueta}: ${valor}`}
+          onClick={() =>
+            setEdicion({ tipo: campo, productoId: producto, valor: valor && !automatico ? String(valor) : "" })
+          }
+          className={cn(BOTON_CELDA, "min-h-8", automatico && "text-muted-foreground print:text-black")}
+          title={automatico ? "Automático: lo sin decorar que no se decora en la batida 1. Tocá para escribirlo a mano." : undefined}
+          aria-label={`${etiqueta}: ${valor}${automatico ? " (automático)" : ""}`}
         >
           {valor ? valor : CERO}
         </button>
