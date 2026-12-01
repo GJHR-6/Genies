@@ -3,6 +3,7 @@ import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { resumirDia } from "@/lib/resumen-dia";
 import { DashboardCliente } from "./dashboard-cliente";
 import { ordenarSucursales } from "@/lib/orden-sucursales";
+import { noAbre } from "@/lib/dias-cerrados";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
     await Promise.all([
       supabase
         .from("sucursales")
-        .select("id, nombre")
+        .select("id, nombre, es_principal")
         .eq("activa", true)
         .order("id"),
       supabase
@@ -39,6 +40,7 @@ export default async function DashboardPage() {
       fechaLegible={formatoLargo(fecha)}
       sucursales={sucursales}
       totalProductos={productosRes.count ?? 0}
+      noAbrenHoy={sucursales.filter((s) => noAbre(s, fecha)).map((s) => s.id)}
       resumenInicial={resumirDia(
         sucursales,
         movimientosRes.data ?? [],
