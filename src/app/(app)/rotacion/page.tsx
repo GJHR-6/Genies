@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { hoyTegucigalpa, diaAnterior, formatoLargo } from "@/lib/fechas";
 import { colorDelDia } from "@/lib/color-dia";
+import { diaSemana } from "@/lib/sugeridos";
 import { ChipColorDia } from "@/components/color-dia";
 import {
   estimarLotes,
@@ -265,7 +266,8 @@ export default async function RotacionPage({
   // Leyenda: colores de lunes a sábado (semana que termina hoy o la próxima).
   const semanaLeyenda: string[] = [];
   for (let f = hoy, i = 0; i < VENTANA_DIAS; i++, f = diaAnterior(f)) {
-    if (colorDelDia(f)) semanaLeyenda.unshift(f);
+    // El domingo lleva el rosado del lunes: no se repite en la leyenda.
+    if (colorDelDia(f) && diaSemana(f) !== 0) semanaLeyenda.unshift(f);
   }
 
   const puedeElegirSucursal =

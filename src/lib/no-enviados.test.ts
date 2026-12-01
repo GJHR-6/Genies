@@ -45,9 +45,10 @@ describe("lo que no se mandó", () => {
 });
 
 describe("diaProduccionAnterior", () => {
-  it("es el día anterior, y el lunes es el sábado (el domingo no hay producción)", () => {
+  it("es el día anterior, también el domingo (se produce para el lunes)", () => {
     expect(diaProduccionAnterior("2026-11-19")).toBe("2026-11-18");
-    expect(diaProduccionAnterior("2026-11-16")).toBe("2026-11-14");
+    expect(diaProduccionAnterior("2026-11-16")).toBe("2026-11-15");
+    expect(diaProduccionAnterior("2026-11-15")).toBe("2026-11-14");
     expect(diaProduccionAnterior("2026-11-17")).toBe("2026-11-16");
   });
 });

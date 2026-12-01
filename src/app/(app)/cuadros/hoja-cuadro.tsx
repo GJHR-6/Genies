@@ -20,11 +20,10 @@ import {
   MAX_LIBRAS_BATIDA,
   batidasDelCuadro,
   batidasUsadas,
-  formatoTandas,
+  claveBatida,
   type AjusteBatida,
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
-import { PanelBatidas, type CambioBatida } from "./panel-batidas";
 import { useRol } from "@/components/rol";
 
 /**
@@ -119,7 +118,7 @@ type Props = {
 /**
  * Qué casilla se está escribiendo: lo que se manda a una tienda (ajuste
  * sobre su pedido), el CM de una tienda, el sugerido de Principal o
- * DECO / SIN DECO. DEC / PROD se escriben en el panel de batidas.
+ * DECO / SIN DECO. DEC / PROD se escriben en sus casillas, una por batida.
  */
 type Edicion =
   | { tipo: "enviar"; clave: string; valor: string }
@@ -150,7 +149,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const [ajustesBatida, setAjustesBatida] = useState(batidas.ajustes);
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [errorGuardado, setErrorGuardado] = useState(false);
-  const [panel, setPanel] = useState<number | null>(null);
   const [batidasAgregadas, setBatidasAgregadas] = useState(0);
 
   // Cada tablet o computadora recuerda la pestaña (si falla, Despacho).
@@ -206,8 +204,15 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     librasProducto(batidas.libras, efectivas.prod, productoId);
   // Se ven las batidas que se usan hoy (mínimo 2) más las agregadas con
   // «Agregar batida», hasta 10.
+  // Una batida con algo escrito a mano (también un 0) sigue a la vista.
+  const ultimaEscrita = ajustesBatida.reduce((m, a) => Math.max(m, a.tanda), 0);
   const numBatidas = Math.min(
-    Math.max(batidasUsadas(efectivas.dec, efectivas.prod), MIN_BATIDAS_VISIBLES, batidasAgregadas),
+    Math.max(
+      batidasUsadas(efectivas.dec, efectivas.prod),
+      MIN_BATIDAS_VISIBLES,
+      batidasAgregadas,
+      ultimaEscrita
+    ),
     MAX_BATIDAS
   );
   const BATIDAS = indices(numBatidas);
@@ -329,57 +334,48 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     onError: () => setErrorGuardado(true),
   });
 
-  /** Lo del panel de batidas: a mano = upsert; vacío = se borra el ajuste. */
-  const guardarBatidas = useMutation({
-    mutationFn: async ({ productoId, cambios: lista }: { productoId: number; cambios: CambioBatida[] }) => {
-      const updated_by = await usuario();
-      const updated_at = new Date().toISOString();
-      const escritos = lista.filter((c) => c.cantidad !== null);
-      if (escritos.length > 0) {
-        const { error } = await supabase.from("batidas_ajuste").upsert(
-          escritos.map((c) => ({
-            fecha,
-            producto_id: productoId,
-            tipo: c.tipo,
-            tanda: c.tanda,
-            cantidad: c.cantidad!,
-            updated_at,
-            updated_by,
-          })),
-          { onConflict: "fecha,producto_id,tipo,tanda" }
-        );
-        if (error) throw new Error(error.message);
-      }
-      for (const tipo of ["decoracion", "produccion"] as const) {
-        const borrar = lista.filter((c) => c.cantidad === null && c.tipo === tipo).map((c) => c.tanda);
-        if (borrar.length === 0) continue;
+  /**
+   * Una casilla de DEC o PROD (1 dic: se escriben directo en la tabla y se
+   * guardan al dar Enter o al salir). Número = a mano; null = vuelve a lo
+   * automático (se borra el ajuste). Se ve al instante; si falla, aviso.
+   */
+  const guardarBatida = useMutation({
+    mutationFn: async (c: { productoId: number; tipo: AjusteBatida["tipo"]; tanda: number; cantidad: number | null }) => {
+      if (c.cantidad === null) {
         const { error } = await supabase
           .from("batidas_ajuste")
           .delete()
           .eq("fecha", fecha)
-          .eq("producto_id", productoId)
-          .eq("tipo", tipo)
-          .in("tanda", borrar);
+          .eq("producto_id", c.productoId)
+          .eq("tipo", c.tipo)
+          .eq("tanda", c.tanda);
         if (error) throw new Error(error.message);
+        return;
       }
+      const { error } = await supabase.from("batidas_ajuste").upsert(
+        {
+          fecha,
+          producto_id: c.productoId,
+          tipo: c.tipo,
+          tanda: c.tanda,
+          cantidad: c.cantidad,
+          updated_at: new Date().toISOString(),
+          updated_by: await usuario(),
+        },
+        { onConflict: "fecha,producto_id,tipo,tanda" }
+      );
+      if (error) throw new Error(error.message);
     },
     retry: 2,
-    onSuccess: (_d, { productoId, cambios: lista }) => {
-      setErrorGuardado(false);
-      setAjustesBatida((prev) => {
-        const tocadas = new Set(lista.map((c) => `${c.tipo}-${c.tanda}`));
-        const resto = prev.filter(
-          (a) => a.producto_id !== productoId || !tocadas.has(`${a.tipo}-${a.tanda}`)
-        );
-        return [
-          ...resto,
-          ...lista
-            .filter((c) => c.cantidad !== null)
-            .map((c) => ({ producto_id: productoId, tipo: c.tipo, tanda: c.tanda, cantidad: c.cantidad! })),
-        ];
-      });
-      setPanel(null);
+    onMutate: (c) => {
+      setAjustesBatida((prev) => [
+        ...prev.filter((a) => !(a.producto_id === c.productoId && a.tipo === c.tipo && a.tanda === c.tanda)),
+        ...(c.cantidad === null
+          ? []
+          : [{ producto_id: c.productoId, tipo: c.tipo, tanda: c.tanda, cantidad: c.cantidad }]),
+      ]);
     },
+    onSuccess: () => setErrorGuardado(false),
     onError: () => setErrorGuardado(true),
   });
 
@@ -429,10 +425,10 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
 
   const edicionProps = { edicion, setEdicion, confirmar };
   const columnas = 4 + tiendas.length * 2 + 5 + (sucursalPrincipal ? 1 : 0) + 1 + numBatidas;
-  const productoPanel = panel === null ? null : (productos.find((p) => p.id === panel) ?? null);
-  /** Hay algo de DEC / PROD cambiado a mano en este producto. */
-  const conAjuste = (productoId: number, tipo: AjusteBatida["tipo"]) =>
-    ajustesBatida.some((a) => a.producto_id === productoId && a.tipo === tipo);
+  /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
+  const escritoBatida = new Map(
+    ajustesBatida.map((a) => [claveBatida(a.producto_id, a.tipo, a.tanda), a.cantidad])
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -516,10 +512,11 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
         ) : (
           <p className="text-muted-foreground">
             <span className="font-semibold text-foreground">DEC y PROD por batida</span>{" "}
-            (21*6 = 21 en la primera y 6 en la segunda). Dec 1 = lo que está sin
+            (una casilla por batida). En gris, lo automático: Dec 1 = lo que está sin
             decorar; lo de cada Prod se decora en la batida siguiente; Prod 1 = lo que hay que producir
-            (sugeridos − sin decorar). Tocá un
-            producto para cambiar sus batidas (hasta {MAX_BATIDAS}). Las libras
+            (sugeridos − sin decorar). Escribí el número y dale Enter: se guarda y
+            baja al producto de abajo. 0 en Dec = esa batida no se decora; borralo
+            para volver a lo automático. «+ Batida» agrega otra (hasta {MAX_BATIDAS}). Las libras
             salen de Prod; en rojo, la batida que pasa de {MAX_LIBRAS_BATIDA} lb.
           </p>
         )}
@@ -743,12 +740,15 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         {(["decoracion", "produccion"] as const).map((clase) => (
                           <CeldaBatidas
                             key={clase}
-                            valor={formatoTandas(
-                              (clase === "decoracion" ? efectivas.dec : efectivas.prod).get(p.id) ?? []
-                            )}
-                            ajustada={conAjuste(p.id, clase)}
-                            etiqueta={`${clase === "decoracion" ? "Dec" : "Prod"} por batida de ${nombre}`}
-                            alTocar={() => setPanel(p.id)}
+                            productoId={p.id}
+                            tipo={clase}
+                            valores={(clase === "decoracion" ? efectivas.dec : efectivas.prod).get(p.id) ?? []}
+                            escritos={escritoBatida}
+                            numBatidas={numBatidas}
+                            etiqueta={`${clase === "decoracion" ? "Dec" : "Prod"} de ${nombre}`}
+                            alGuardar={(tanda, cantidad) =>
+                              guardarBatida.mutate({ productoId: p.id, tipo: clase, tanda, cantidad })
+                            }
                             className={cn("border-l", col("produccion"))}
                           />
                         ))}
@@ -809,25 +809,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
         </table>
       </div>
 
-      {productoPanel && (
-        <PanelBatidas
-          key={productoPanel.id}
-          producto={{
-            id: productoPanel.id,
-            nombre: `${productoPanel.nombre}${productoPanel.tamano ? ` · ${productoPanel.tamano}` : ""}`,
-            lleva_decoracion: productoPanel.lleva_decoracion,
-          }}
-          numBatidas={numBatidas}
-          agregarBatida={agregarBatida}
-          prodAutomatico={batidas.prodAutomatico[productoPanel.id] ?? []}
-          sinDecorar={sinDecorar[productoPanel.id] ?? 0}
-          ajustes={ajustesBatida}
-          librasPorUnidad={batidas.libras[productoPanel.id] ?? null}
-          guardando={guardarBatidas.isPending}
-          alGuardar={(lista) => guardarBatidas.mutate({ productoId: productoPanel.id, cambios: lista })}
-          alCerrar={() => setPanel(null)}
-        />
-      )}
     </div>
   );
 }
@@ -889,8 +870,8 @@ function FilaTotalSeccion({
       >
         {fila.saldo}
       </td>
-      <Texto valor={formatoTandas(dec)} className={cn("border-l", col("produccion"))} />
-      <Texto valor={formatoTandas(prod)} className={cn("border-l", col("produccion"))} />
+      <Texto valor={tandasVisibles(dec, numBatidas)} className={cn("border-l", col("produccion"))} />
+      <Texto valor={tandasVisibles(prod, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Numero valor={restante || null} className={cn("border-l font-bold", col("produccion"))} />
       {principal !== null && <Numero valor={principal} className={cn("border-l font-bold", col())} />}
       <td className={cn("border-l px-2 py-1.5 text-right tabular-nums", col("produccion"))}>{total || ""}</td>
@@ -908,33 +889,118 @@ function Texto({ valor, className }: { valor: string; className?: string }) {
   );
 }
 
-/** DEC o PROD de un producto ("21*6"): se toca para abrir el panel de batidas. */
+/** Cantidades de las batidas que se ven hoy, con sus ceros: "11*0", "0*20". */
+function tandasVisibles(cantidades: readonly number[], numBatidas: number): string {
+  return indices(numBatidas)
+    .map((i) => cantidades[i] ?? 0)
+    .join("*");
+}
+
+/**
+ * DEC o PROD de un producto: una casilla por batida, directo en la tabla
+ * (1 dic, pedido de la dueña: sin panel). En gris lo automático; lo escrito
+ * a mano, en color. Enter guarda y baja a la misma batida del producto de
+ * abajo; vacío = vuelve a lo automático. Al imprimir, "21*6" con sus ceros.
+ */
 function CeldaBatidas({
-  valor,
-  ajustada,
+  productoId,
+  tipo,
+  valores,
+  escritos,
+  numBatidas,
   etiqueta,
-  alTocar,
+  alGuardar,
   className,
 }: {
-  valor: string;
-  ajustada: boolean;
+  productoId: number;
+  tipo: AjusteBatida["tipo"];
+  valores: readonly number[];
+  escritos: ReadonlyMap<string, number>;
+  numBatidas: number;
   etiqueta: string;
-  alTocar: () => void;
+  alGuardar: (tanda: number, cantidad: number | null) => void;
   className?: string;
 }) {
   return (
-    <td className={cn("px-1 py-0.5 text-left", className)}>
-      <button
-        type="button"
-        onClick={alTocar}
-        title={ajustada ? "Cambiado a mano · tocá para ver las batidas" : "Tocá para ver o cambiar las batidas"}
-        className={cn(BOTON_CELDA, "min-h-8 whitespace-nowrap text-left", ajustada && "font-semibold text-primary")}
-        aria-label={`${etiqueta}: ${valor || "nada"}${ajustada ? " (cambiado a mano)" : ""}`}
-      >
-        {ajustada ? "• " : ""}
-        {valor || CERO}
-      </button>
+    <td className={cn("px-1 py-0.5", className)}>
+      <div className="flex gap-0.5 print:hidden">
+        {indices(numBatidas).map((i) => {
+          const escrito = escritos.get(claveBatida(productoId, tipo, i + 1));
+          return (
+            <CasillaBatida
+              key={`${i}-${escrito ?? ""}`}
+              tipo={tipo}
+              tanda={i + 1}
+              escrito={escrito ?? null}
+              automatico={valores[i] ?? 0}
+              etiqueta={`${etiqueta}, batida ${i + 1}`}
+              alGuardar={(cantidad) => alGuardar(i + 1, cantidad)}
+            />
+          );
+        })}
+      </div>
+      <span className="hidden whitespace-nowrap tabular-nums print:inline">
+        {tandasVisibles(valores, numBatidas)}
+      </span>
     </td>
+  );
+}
+
+function CasillaBatida({
+  tipo,
+  tanda,
+  escrito,
+  automatico,
+  etiqueta,
+  alGuardar,
+}: {
+  tipo: AjusteBatida["tipo"];
+  tanda: number;
+  escrito: number | null;
+  automatico: number;
+  etiqueta: string;
+  alGuardar: (cantidad: number | null) => void;
+}) {
+  const [texto, setTexto] = useState(escrito === null ? "" : String(escrito));
+  const guardar = () => {
+    const limpio = texto.trim();
+    const cantidad = limpio === "" ? null : parseInt(limpio, 10);
+    if (cantidad !== escrito) alGuardar(cantidad);
+  };
+  return (
+    <input
+      inputMode="numeric"
+      value={texto}
+      onChange={(e) => setTexto(e.target.value.replace(/\D/g, "").slice(0, 5))}
+      onBlur={guardar}
+      onFocus={(e) => e.target.select()}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setTexto(escrito === null ? "" : String(escrito));
+          return;
+        }
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        // Baja a la misma batida del producto de abajo (como en el Excel);
+        // el blur de esta casilla la guarda.
+        const todas = [
+          ...document.querySelectorAll<HTMLInputElement>(`input[data-batida="${tipo}-${tanda}"]`),
+        ];
+        const siguiente = todas[todas.indexOf(e.currentTarget) + 1];
+        if (siguiente) siguiente.focus();
+        else e.currentTarget.blur();
+      }}
+      data-batida={`${tipo}-${tanda}`}
+      // Vacío = automático: se ve en gris (con su 0, nunca vacío).
+      placeholder={String(automatico)}
+      title={escrito !== null ? "Cambiado a mano · borralo para volver a lo automático" : "Automático · escribí para cambiarlo"}
+      aria-label={`${etiqueta}${escrito !== null ? " (cambiado a mano)" : ""}`}
+      className={cn(
+        "h-7 w-9 rounded border border-dashed border-border/70 bg-transparent px-1 text-right text-[inherit] tabular-nums",
+        "placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none",
+        escrito !== null && "border-solid border-primary/50 font-semibold text-primary"
+      )}
+    />
   );
 }
 

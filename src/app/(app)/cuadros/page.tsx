@@ -70,7 +70,7 @@ export default async function CuadrosPage({
   const ver: Ver = params.ver === "completo" || params.ver === "areas" ? params.ver : "todo";
   const color = colorDelDia(fecha);
 
-  // Domingo: no hay producción, no se generan cuadros.
+  // Sin color no hay producción (desde el 1 dic todos los días tienen).
   if (!color) {
     return (
       <section className="flex flex-col gap-4">
@@ -181,7 +181,8 @@ export default async function CuadrosPage({
       .filter((f) => !soloConCantidad || f.cantidad > 0);
   const minimoDe = (id: number) =>
     dia.principalId === null ? null : (celdas[`${id}-${dia.principalId}`]?.objetivo ?? null);
-  const hoySemana = diaSemana(fecha);
+  // El domingo se produce para el lunes (rosado): va en la columna Lunes.
+  const hoySemana = diaSemana(fecha) || 1;
   // Al imprimir, solo el día de hoy (26 nov: ahorrar papel); en pantalla,
   // toda la semana.
   const OTRO_DIA = "print:hidden";
