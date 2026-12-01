@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -151,6 +151,13 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [errorGuardado, setErrorGuardado] = useState(false);
   const [batidasAgregadas, setBatidasAgregadas] = useState(0);
+  // Pestaña Todo: DEC / PROD se ven como texto; al tocarlo se abren las
+  // casillas de esa fila (y Enter baja a la de abajo).
+  const [abiertaTodo, setAbiertaTodo] = useState<{
+    productoId: number;
+    tipo: AjusteBatida["tipo"];
+    tanda: number;
+  } | null>(null);
 
   // Cada tablet o computadora recuerda la pestaña (si falla, Despacho).
   const [vista, setVista] = useState<Vista>("despacho");
@@ -439,6 +446,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   }, [productos]);
 
   const edicionProps = { edicion, setEdicion, confirmar };
+  // Orden de las filas, para que Enter baje al producto de abajo en Todo.
+  const ordenFilas = grupos.flatMap(([, lista]) => lista.map((p) => p.id));
   const columnas = 4 + tiendas.length * 2 + 5 + (sucursalPrincipal ? 1 : 0) + 1 + numBatidas;
   /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
   const escritoBatida = new Map(
@@ -768,6 +777,23 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                             escritos={escritoBatida}
                             numBatidas={numBatidas}
                             soloTexto={vista === "todo"}
+                            abierta={
+                              abiertaTodo?.productoId === p.id && abiertaTodo.tipo === clase
+                                ? abiertaTodo.tanda
+                                : null
+                            }
+                            alAbrir={(tanda) => setAbiertaTodo({ productoId: p.id, tipo: clase, tanda })}
+                            alCerrar={() =>
+                              setAbiertaTodo((a) =>
+                                a?.productoId === p.id && a.tipo === clase ? null : a
+                              )
+                            }
+                            alBajar={(tanda) => {
+                              const siguiente = ordenFilas[ordenFilas.indexOf(p.id) + 1];
+                              setAbiertaTodo(
+                                siguiente === undefined ? null : { productoId: siguiente, tipo: clase, tanda }
+                              );
+                            }}
                             etiqueta={`${clase === "decoracion" ? "Dec" : "Prod"} de ${nombre}`}
                             alGuardar={(tanda, cantidad) =>
                               guardarBatida.mutate({ productoId: p.id, tipo: clase, tanda, cantidad })
@@ -932,6 +958,10 @@ function CeldaBatidas({
   escritos,
   numBatidas,
   soloTexto = false,
+  abierta = null,
+  alAbrir,
+  alCerrar,
+  alBajar,
   etiqueta,
   alGuardar,
   className,
@@ -941,25 +971,51 @@ function CeldaBatidas({
   valores: readonly number[];
   escritos: ReadonlyMap<string, number>;
   numBatidas: number;
-  /** En la pestaña Todo (no entra a lo ancho): solo "21*6"; se escribe en Producción. */
+  /** En la pestaña Todo (no entra a lo ancho): "21*6"; al tocarlo se abren sus casillas. */
   soloTexto?: boolean;
+  /** Todo: batida a enfocar si esta celda está abierta; null = cerrada. */
+  abierta?: number | null;
+  alAbrir?: (tanda: number) => void;
+  alCerrar?: () => void;
+  /** Todo: Enter en la última fila visible de casillas → abre la de abajo. */
+  alBajar?: (tanda: number) => void;
   etiqueta: string;
   alGuardar: (tanda: number, cantidad: number | null) => void;
   className?: string;
 }) {
-  if (soloTexto) {
+  // Pestaña Todo: al abrir la celda, el cursor va a la batida pedida (una
+  // sola vez; al guardar una casilla no vuelve a moverse).
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (soloTexto && abierta !== null) {
+      caja.current?.querySelectorAll<HTMLInputElement>("input")[abierta - 1]?.focus();
+    }
+  }, [soloTexto, abierta]);
+  if (soloTexto && abierta === null) {
     return (
-      <td
-        className={cn("whitespace-nowrap px-2 py-1.5 text-left tabular-nums", className)}
-        title="Para cambiarlo, pestaña Producción"
-      >
-        {tandasVisibles(valores, numBatidas)}
+      <td className={cn("px-0.5 py-0.5 text-left", className)}>
+        <button
+          type="button"
+          onClick={() => alAbrir?.(1)}
+          title="Tocá para cambiar las batidas"
+          aria-label={`${etiqueta}: ${tandasVisibles(valores, numBatidas)}. Tocá para cambiarlo`}
+          className="w-full whitespace-nowrap rounded border border-dashed border-border/70 px-1.5 py-1 text-left tabular-nums hover:border-primary hover:bg-muted print:border-0"
+        >
+          {tandasVisibles(valores, numBatidas)}
+        </button>
       </td>
     );
   }
   return (
     <td className={cn("px-0.5 py-0.5", className)}>
-      <div className="flex print:hidden">
+      <div
+        ref={caja}
+        className="flex print:hidden"
+        onBlur={(e) => {
+          // Se cierra al salir de sus casillas (no al pasar de una a otra).
+          if (soloTexto && !e.currentTarget.contains(e.relatedTarget as Node | null)) alCerrar?.();
+        }}
+      >
         {indices(numBatidas).map((i) => {
           const escrito = escritos.get(claveBatida(productoId, tipo, i + 1));
           return (
@@ -971,6 +1027,8 @@ function CeldaBatidas({
               automatico={valores[i] ?? 0}
               etiqueta={`${etiqueta}, batida ${i + 1}`}
               alGuardar={(cantidad) => alGuardar(i + 1, cantidad)}
+              alNoHayAbajo={soloTexto ? () => alBajar?.(i + 1) : undefined}
+              alEscape={soloTexto ? alCerrar : undefined}
             />
           );
         })}
@@ -989,6 +1047,8 @@ function CasillaBatida({
   automatico,
   etiqueta,
   alGuardar,
+  alNoHayAbajo,
+  alEscape,
 }: {
   tipo: AjusteBatida["tipo"];
   tanda: number;
@@ -996,12 +1056,19 @@ function CasillaBatida({
   automatico: number;
   etiqueta: string;
   alGuardar: (cantidad: number | null) => void;
+  /** Enter sin casilla abajo (pestaña Todo: abre la fila de abajo). */
+  alNoHayAbajo?: () => void;
+  alEscape?: () => void;
 }) {
   const [texto, setTexto] = useState(escrito === null ? "" : String(escrito));
+  // Lo último mandado a guardar: Enter guarda y el blur que sigue no repite.
+  const guardado = useRef(escrito);
   const guardar = () => {
     const limpio = texto.trim();
     const cantidad = limpio === "" ? null : parseInt(limpio, 10);
-    if (cantidad !== escrito) alGuardar(cantidad);
+    if (cantidad === guardado.current) return;
+    guardado.current = cantidad;
+    alGuardar(cantidad);
   };
   return (
     <input
@@ -1013,17 +1080,20 @@ function CasillaBatida({
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setTexto(escrito === null ? "" : String(escrito));
+          alEscape?.();
           return;
         }
         if (e.key !== "Enter") return;
         e.preventDefault();
-        // Baja a la misma batida del producto de abajo (como en el Excel);
-        // el blur de esta casilla la guarda.
+        // Se guarda ya (la casilla puede cerrarse al bajar) y baja a la
+        // misma batida del producto de abajo, como en el Excel.
+        guardar();
         const todas = [
           ...document.querySelectorAll<HTMLInputElement>(`input[data-batida="${tipo}-${tanda}"]`),
         ];
         const siguiente = todas[todas.indexOf(e.currentTarget) + 1];
         if (siguiente) siguiente.focus();
+        else if (alNoHayAbajo) alNoHayAbajo();
         else e.currentTarget.blur();
       }}
       data-batida={`${tipo}-${tanda}`}
