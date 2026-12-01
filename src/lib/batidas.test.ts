@@ -170,10 +170,23 @@ describe("batidasDelCuadro", () => {
 });
 
 describe("restanteAutomatico", () => {
-  it("lo sin decorar que no se decora en la batida 1 queda de restante", () => {
-    expect(restanteAutomatico(8, 2)).toBe(6);
-    expect(restanteAutomatico(8, 8)).toBe(0);
-    expect(restanteAutomatico(3, 5)).toBe(0);
+  const r = (sinDecorar: number, dec: number[], prod: number[] = [], llevaDecoracion = true) =>
+    restanteAutomatico({ sinDecorar, dec, prod, llevaDecoracion });
+
+  it("lo sin decorar que no se decora queda de restante", () => {
+    expect(r(8, [2])).toBe(6);
+    expect(r(8, [8])).toBe(0);
+    expect(r(3, [5])).toBe(0);
+  });
+
+  it("una batida de PROD que no se decora (DEC 0) queda de restante", () => {
+    // Vainilla 6X2 del 27 nov: 11 sin decorar, PROD 19*20*20, DEC 11*19*20*0.
+    expect(r(11, [11, 19, 20, 0], [19, 20, 20, 0])).toBe(20);
+    expect(r(11, [11, 19, 20, 20], [19, 20, 20, 0])).toBe(0);
+  });
+
+  it("lo producido sin decoración no cuenta", () => {
+    expect(r(4, [4], [10], false)).toBe(0);
   });
 });
 

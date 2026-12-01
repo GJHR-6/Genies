@@ -209,17 +209,19 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     [productos, batidas.prodAutomatico, sinDecorar, ajustesBatida]
   );
   /**
-   * RESTANTE de cada producto: lo escrito a mano o, si no, lo sin decorar
-   * que no entra en la DEC 1 (1 dic: 8 sin decorar, DEC 1 = 2 → 6).
+   * RESTANTE de cada producto: lo escrito a mano o, si no, lo que queda sin
+   * decorar (sin decorar + PROD − DEC; ver `restanteAutomatico`).
    */
   const restanteDe = (productoId: number): { valor: number; automatico: boolean } =>
     restante[productoId] !== undefined
       ? { valor: restante[productoId], automatico: false }
       : {
-          valor: restanteAutomatico(
-            sinDecorar[productoId] ?? 0,
-            efectivas.dec.get(productoId)?.[0] ?? 0
-          ),
+          valor: restanteAutomatico({
+            sinDecorar: sinDecorar[productoId] ?? 0,
+            dec: efectivas.dec.get(productoId) ?? [],
+            prod: efectivas.prod.get(productoId) ?? [],
+            llevaDecoracion: productos.find((x) => x.id === productoId)?.lleva_decoracion ?? false,
+          }),
           automatico: true,
         };
   const librasDe = (productoId: number) =>
@@ -1261,7 +1263,7 @@ function CeldaPrincipal({
             setEdicion({ tipo: campo, productoId: producto, valor: valor && !automatico ? String(valor) : "" })
           }
           className={cn(BOTON_CELDA, "min-h-8", automatico && "text-muted-foreground print:text-black")}
-          title={automatico ? "Automático: lo sin decorar que no se decora en la batida 1. Tocá para escribirlo a mano." : undefined}
+          title={automatico ? "Automático: lo que queda sin decorar (sin decorar + PROD − DEC). Tocá para escribirlo a mano." : undefined}
           aria-label={`${etiqueta}: ${valor}${automatico ? " (automático)" : ""}`}
         >
           {valor ? valor : CERO}

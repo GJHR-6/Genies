@@ -180,12 +180,21 @@ export function batidasDelCuadro(params: {
 }
 
 /**
- * RESTANTE automático (1 dic 2026): lo sin decorar de Principal que no se
- * decora en la batida 1 queda de restante. Ej.: 8 sin decorar y DEC 1 = 2
- * → restante 6. Lo escrito a mano en RESTANTE manda sobre esto.
+ * RESTANTE automático (1 dic 2026): lo que queda sin decorar al final del
+ * día = lo sin decorar de Principal + lo que se produce − lo que se decora.
+ * Ej.: 8 sin decorar y DEC 1 = 2 → 6; PROD 19*20*20 con DEC 11*19*20*0
+ * (la batida 3 no se decora) → 20. En los que no llevan decoración lo
+ * producido no cuenta (no se decora). Lo escrito a mano en RESTANTE manda.
  */
-export function restanteAutomatico(sinDecorar: number, dec1: number): number {
-  return Math.max(sinDecorar - dec1, 0);
+export function restanteAutomatico(params: {
+  sinDecorar: number;
+  dec: readonly number[];
+  prod: readonly number[];
+  llevaDecoracion: boolean;
+}): number {
+  const suma = (l: readonly number[]) => l.reduce((t, c) => t + c, 0);
+  const producido = params.llevaDecoracion ? suma(params.prod) : 0;
+  return Math.max(params.sinDecorar + producido - suma(params.dec), 0);
 }
 
 /**
