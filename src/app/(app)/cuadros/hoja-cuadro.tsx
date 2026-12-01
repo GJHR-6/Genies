@@ -188,7 +188,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   useEffect(() => setCambios(principal.cambios), [principal.cambios]);
   useEffect(() => setAjustesBatida(batidas.ajustes), [batidas.ajustes]);
 
-  // DEC 1 = sin decorar, DEC 2 = lo que se hornea, PROD 1 = lo que hay que producir; lo
+  // DEC 1 = sin decorar, DEC n+1 = PROD n, PROD 1 = lo que hay que producir; lo
   // cambiado a mano manda.
   const efectivas = useMemo(
     () =>
@@ -517,7 +517,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
           <p className="text-muted-foreground">
             <span className="font-semibold text-foreground">DEC y PROD por batida</span>{" "}
             (21*6 = 21 en la primera y 6 en la segunda). Dec 1 = lo que está sin
-            decorar; Dec 2 = lo que se hornea; Prod 1 = lo que hay que producir
+            decorar; lo de cada Prod se decora en la batida siguiente; Prod 1 = lo que hay que producir
             (sugeridos − sin decorar). Tocá un
             producto para cambiar sus batidas (hasta {MAX_BATIDAS}). Las libras
             salen de Prod; en rojo, la batida que pasa de {MAX_LIBRAS_BATIDA} lb.
@@ -574,7 +574,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               <th className={cn("border-l px-2 py-2 text-right font-semibold", col())}>Saldo</th>
               <th
                 className={cn("border-l px-2 py-2 text-left font-semibold", col("produccion"))}
-                title="Cuánto se decora en cada batida: 1 = lo sin decorar, 2 = lo que se hornea"
+                title="Cuánto se decora en cada batida: 1 = lo sin decorar; lo de cada PROD se decora en la batida siguiente"
               >
                 Dec
                 <span className="block font-normal normal-case">por batida</span>

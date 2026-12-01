@@ -106,14 +106,14 @@ describe("batidasDelCuadro", () => {
     [2, [8, 0, 0, 0]],
   ]);
 
-  it("DEC 1 = sin decorar, DEC 2 = lo que se hornea (si lleva decoración)", () => {
+  it("DEC 1 = sin decorar; cada PROD se decora en la batida siguiente (si lleva decoración)", () => {
     const r = batidasDelCuadro({ productos, prodAutomatico, sinDecorar: { 1: 7, 2: 3 }, ajustes: [] });
-    expect(r.dec.get(1)).toEqual([7, 25, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(r.dec.get(1)).toEqual([7, 20, 5, 0, 0, 0, 0, 0, 0, 0]);
     expect(r.dec.get(2)).toEqual([3, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     expect(r.prod.get(1)).toEqual([20, 5, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
-  it("lo escrito a mano manda; DEC 2 usa el PROD ajustado", () => {
+  it("lo escrito a mano manda; DEC usa el PROD ajustado", () => {
     const r = batidasDelCuadro({
       productos,
       prodAutomatico,
@@ -124,7 +124,7 @@ describe("batidasDelCuadro", () => {
       ],
     });
     expect(r.prod.get(1)).toEqual([20, 10, 0, 0, 0, 0, 0, 0, 0, 0]);
-    expect(r.dec.get(1)).toEqual([0, 30, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(r.dec.get(1)).toEqual([0, 20, 10, 0, 0, 0, 0, 0, 0, 0]);
     expect(r.dec.get(2)).toEqual([0, 0, 4, 0, 0, 0, 0, 0, 0, 0]);
     expect(r.ajustadas.has("1-produccion-2")).toBe(true);
   });
@@ -137,14 +137,39 @@ describe("batidasDelCuadro", () => {
       ajustes: [
         { producto_id: 1, tipo: "decoracion", tanda: 1, cantidad: 0 },
         { producto_id: 1, tipo: "decoracion", tanda: 2, cantidad: 0 },
+        { producto_id: 1, tipo: "decoracion", tanda: 3, cantidad: 0 },
       ],
     });
     expect(r.dec.has(1)).toBe(false);
   });
+
+  it("vainilla: DEC 11, PROD 20; agregar 20 de PROD en la batida 2 no hace 40 en la DEC 2", () => {
+    const r = batidasDelCuadro({
+      productos: [{ id: 1, lleva_decoracion: true }],
+      prodAutomatico: new Map([[1, [20]]]),
+      sinDecorar: { 1: 11 },
+      ajustes: [{ producto_id: 1, tipo: "produccion", tanda: 2, cantidad: 20 }],
+    });
+    expect(r.dec.get(1)?.slice(0, 4)).toEqual([11, 20, 20, 0]);
+    expect(batidasUsadas(r.dec, r.prod)).toBe(3);
+  });
+
+  it("un 0 en la DEC 3 = lo de la batida 2 no se decora", () => {
+    const r = batidasDelCuadro({
+      productos: [{ id: 1, lleva_decoracion: true }],
+      prodAutomatico: new Map([[1, [20]]]),
+      sinDecorar: {},
+      ajustes: [
+        { producto_id: 1, tipo: "produccion", tanda: 2, cantidad: 20 },
+        { producto_id: 1, tipo: "decoracion", tanda: 3, cantidad: 0 },
+      ],
+    });
+    expect(r.dec.get(1)?.slice(0, 4)).toEqual([0, 20, 0, 0]);
+  });
 });
 
 describe("hasta 10 batidas", () => {
-  it("una batida escrita a mano después de la 4 se suma a DEC 2", () => {
+  it("una batida escrita a mano después de la 4 se decora en la siguiente", () => {
     const r = batidasDelCuadro({
       productos: [{ id: 1, lleva_decoracion: true }],
       prodAutomatico: new Map([[1, [10, 0, 0, 0]]]),
@@ -152,8 +177,9 @@ describe("hasta 10 batidas", () => {
       ajustes: [{ producto_id: 1, tipo: "produccion", tanda: 9, cantidad: 6 }],
     });
     expect(r.prod.get(1)?.[8]).toBe(6);
-    expect(r.dec.get(1)?.[1]).toBe(16);
-    expect(batidasUsadas(r.dec, r.prod)).toBe(9);
+    expect(r.dec.get(1)?.[1]).toBe(10);
+    expect(r.dec.get(1)?.[9]).toBe(6);
+    expect(batidasUsadas(r.dec, r.prod)).toBe(10);
   });
 
   it("sin nada, se usa 1 batida", () => {

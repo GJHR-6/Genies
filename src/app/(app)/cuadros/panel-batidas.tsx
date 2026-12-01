@@ -27,7 +27,7 @@ export type CambioBatida = { tipo: Clase; tanda: number; cantidad: number | null
 /**
  * Panel para escribir DEC y PROD de un producto, batida por batida (hasta
  * 10). Las casillas vacías usan lo automático (en gris): DEC 1 = sin
- * decorar, DEC 2 = lo que se hornea, PROD = lo que hay que producir, en la batida 1.
+ * decorar, DEC n+1 = PROD n, PROD = lo que hay que producir, en la batida 1.
  */
 export function PanelBatidas({
   producto,
@@ -132,9 +132,10 @@ export function PanelBatidas({
           <DialogTitle>{producto.nombre}</DialogTitle>
           <DialogDescription>
             Cuánto se decora y se hornea en cada batida. En gris, lo automático
-            (Dec 1 = lo que está sin decorar; Dec 2 = lo que se hornea; Prod 1
-            = lo que hay que producir). Escribí un número para cambiarlo; borralo para volver a
-            lo automático.
+            (Dec 1 = lo que está sin decorar; lo de cada Prod se decora en la
+            batida siguiente; Prod 1 = lo que hay que producir). Escribí un número
+            para cambiarlo (0 en Dec = esa batida no se decora); borralo para
+            volver a lo automático.
           </DialogDescription>
         </DialogHeader>
 
