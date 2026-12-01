@@ -13,6 +13,7 @@ import { obtenerPerfil } from "@/lib/supabase/perfil";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { diaProduccionAnterior } from "@/lib/no-enviados";
 import { colorDelDia } from "@/lib/color-dia";
+import { noAbre } from "@/lib/dias-cerrados";
 import { GRUPO_HOY, type ClaveHoy } from "@/lib/grupos";
 import { pasoDelDia, saludo } from "@/lib/paso-del-dia";
 import { ChipColorDia } from "@/components/color-dia";
@@ -29,11 +30,8 @@ export default async function HoyPage() {
   const color = colorDelDia(fecha);
 
   const [sucursales, cierres, ajustes, noEnviados] = await Promise.all([
-    supabase
-      .from("sucursales")
-      .select("id", { count: "exact", head: true })
-      .eq("activa", true),
-    supabase.from("cierres_dia").select("estado").eq("fecha", fecha),
+    supabase.from("sucursales").select("id, nombre, es_principal").eq("activa", true),
+    supabase.from("cierres_dia").select("sucursal_id, estado").eq("fecha", fecha),
     supabase
       .from("movimientos_diarios")
       .select("id", { count: "exact", head: true })
@@ -47,9 +45,13 @@ export default async function HoyPage() {
       .is("enviado_at", null),
   ]);
 
-  const tiendasTotal = sucursales.count ?? 0;
+  // El domingo no cuentan las que no abren (Principal y Chalets).
+  const abiertas = new Set(
+    (sucursales.data ?? []).filter((s) => !noAbre(s, fecha)).map((s) => s.id)
+  );
+  const tiendasTotal = abiertas.size;
   const tiendasCerradas = (cierres.data ?? []).filter(
-    (c) => c.estado === "cerrado"
+    (c) => c.estado === "cerrado" && abiertas.has(c.sucursal_id)
   ).length;
 
   const paso = pasoDelDia({

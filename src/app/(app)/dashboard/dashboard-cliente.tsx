@@ -45,6 +45,8 @@ type Props = {
   fechaLegible: string;
   sucursales: SucursalBase[];
   totalProductos: number;
+  /** Las que no abren hoy (el domingo, Principal y Chalets): no cuentan como pendientes. */
+  noAbrenHoy?: number[];
   resumenInicial: ResumenSucursal[];
 };
 
@@ -53,6 +55,7 @@ export function DashboardCliente({
   fechaLegible,
   sucursales,
   totalProductos,
+  noAbrenHoy = [],
   resumenInicial,
 }: Props) {
   const supabase = useMemo(() => createClient(), []);
@@ -153,8 +156,8 @@ export function DashboardCliente({
     },
   });
 
-  const todasCerradas =
-    resumen.length > 0 && resumen.every((s) => s.estado === "cerrado");
+  const cerrada = (s: ResumenSucursal) => s.estado === "cerrado" || noAbrenHoy.includes(s.id);
+  const todasCerradas = resumen.length > 0 && resumen.every(cerrada);
 
   return (
     <section className="flex flex-col gap-4">
@@ -184,7 +187,11 @@ export function DashboardCliente({
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {resumen.map((s) => {
-          const estilo = ESTILO_ESTADO[s.estado];
+          // El domingo, la que no abre y no anotó nada: «No abre hoy».
+          const estilo =
+            noAbrenHoy.includes(s.id) && s.estado === "sin_iniciar"
+              ? { ...ESTILO_ESTADO.sin_iniciar, texto: "No abre hoy" }
+              : ESTILO_ESTADO[s.estado];
           return (
             <div key={s.id} className="flex flex-col rounded-2xl border bg-card p-4 shadow-xs">
               <div className="flex items-start justify-between gap-2">

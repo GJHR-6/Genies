@@ -8,6 +8,7 @@ import {
   type SugeridosDelDia,
 } from "@/lib/sugeridos";
 import { colorDelDia } from "@/lib/color-dia";
+import { noAbre } from "@/lib/dias-cerrados";
 import { ChipColorDia } from "@/components/color-dia";
 import { Aviso, EncabezadoSeccion } from "@/components/encabezado-seccion";
 import { GRUPO_HOY } from "@/lib/grupos";
@@ -87,7 +88,7 @@ export default async function CuadrosPage({
   let dia: SugeridosDelDia;
   let areas: { id: number; nombre: string; encargadas: string }[];
   let areaDecoracionId: number | null = null;
-  let cerradas = 0;
+  let cerradas = new Set<number>();
   let batidas: DatosBatidas;
   try {
     const [diaCargado, areasRes, cierresRes] = await Promise.all([
@@ -99,7 +100,7 @@ export default async function CuadrosPage({
         .order("orden"),
       supabase
         .from("cierres_dia")
-        .select("estado")
+        .select("sucursal_id")
         .eq("fecha", fecha)
         .eq("estado", "cerrado"),
     ]);
@@ -125,7 +126,7 @@ export default async function CuadrosPage({
             : a.encargadas,
       };
     });
-    cerradas = (cierresRes.data ?? []).length;
+    cerradas = new Set((cierresRes.data ?? []).map((c) => c.sucursal_id));
   } catch {
     return (
       <section className="flex flex-col gap-4">
@@ -139,7 +140,10 @@ export default async function CuadrosPage({
   }
 
   const { productos, sucursales, celdas } = dia;
-  const pendientes = sucursales.length - cerradas;
+  // El domingo no cuentan las que no abren (Principal y Chalets).
+  const pendientes = sucursales.filter(
+    (s) => !cerradas.has(s.id) && !noAbre({ ...s, es_principal: s.id === dia.principalId }, fecha)
+  ).length;
 
   // Solo para avisar si todavía no hay objetivos cargados.
   const conRegla = productos.filter((p) =>
