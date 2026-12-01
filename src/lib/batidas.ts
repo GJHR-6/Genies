@@ -138,10 +138,11 @@ export const claveBatida = (
  * batida 10 desde el 3 nov):
  * - PROD = lo del reparto.
  * - DEC batida 1 = lo que Principal anotó sin decorar (se decora primero).
- * - DEC batida 2 = lo que se hornea (suma de PROD), si el producto lleva
- *   decoración.
- * Cualquier casilla cambiada a mano manda sobre lo automático; DEC 2 usa
- * el PROD ya ajustado. Solo salen los productos con algún número.
+ * - Si el producto lleva decoración, lo de PROD de cada batida se decora en
+ *   la siguiente: DEC 2 = PROD 1, DEC 3 = PROD 2… (1 dic 2026; antes DEC 2
+ *   era la suma de todo el PROD).
+ * Cualquier casilla cambiada a mano manda sobre lo automático (un 0 = esa
+ * batida no se decora); DEC usa el PROD ya ajustado. Solo salen los productos con algún número.
  */
 export function batidasDelCuadro(params: {
   productos: readonly { id: number; lleva_decoracion: boolean }[];
@@ -162,11 +163,16 @@ export function batidasDelCuadro(params: {
   const prod = new Map<number, number[]>();
   for (const p of params.productos) {
     const prodFila = conAjuste(p.id, "produccion", params.prodAutomatico.get(p.id) ?? []);
-    const hornear = prodFila.reduce((t, c) => t + c, 0);
-    const decFila = conAjuste(p.id, "decoracion", [
-      Math.max(params.sinDecorar[p.id] ?? 0, 0),
-      p.lleva_decoracion ? hornear : 0,
-    ]);
+    // Lo de cada batida de PROD se decora en la batida siguiente (1 dic:
+    // si se agrega PROD en la batida 2, se decora en la 3, no se suma a la
+    // DEC 2). Lo de la última batida posible se decora en esa misma.
+    const decBase = [Math.max(params.sinDecorar[p.id] ?? 0, 0), ...Array(MAX_BATIDAS - 1).fill(0)];
+    if (p.lleva_decoracion) {
+      prodFila.forEach((c, i) => {
+        decBase[Math.min(i + 1, MAX_BATIDAS - 1)] += c;
+      });
+    }
+    const decFila = conAjuste(p.id, "decoracion", decBase);
     if (prodFila.some((c) => c > 0)) prod.set(p.id, prodFila);
     if (decFila.some((c) => c > 0)) dec.set(p.id, decFila);
   }
