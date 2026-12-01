@@ -1,32 +1,33 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types";
 import { formatoLargo } from "@/lib/fechas";
-import { prodAutomatico } from "@/lib/batidas";
 import { compararProductos } from "@/lib/orden-productos";
 import type { SugeridosDelDia } from "@/lib/sugeridos";
 import { ChipColorDia } from "@/components/color-dia";
 import { HojaCuadro, type DatosBatidas } from "./hoja-cuadro";
 
 /**
- * PROD automático (lo que hay que producir, en la batida 1), lo cambiado a
- * mano en DEC / PROD y libras de un día, para el cuadro completo. Lo usan
- * Cuadros, las hojas de despacho y el Historial de Principal.
+ * Lo escrito en DEC / PROD y las libras de un día, para el cuadro completo.
+ * Lo usan Cuadros, las hojas de despacho y el Historial de Principal.
  */
 export async function cargarDatosBatidas(
   supabase: SupabaseClient<Database>,
   fecha: string,
-  dia: SugeridosDelDia
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dia: SugeridosDelDia
 ): Promise<DatosBatidas> {
-  const [librasRes, ajustesRes, decoracionRes] = await Promise.all([
+  const [librasRes, ajustesRes] = await Promise.all([
     supabase.from("productos").select("id, libras").eq("activo", true),
     supabase.from("batidas_ajuste").select("producto_id, tipo, tanda, cantidad").eq("fecha", fecha),
-    supabase.from("areas_produccion").select("id").eq("es_decoracion", true).maybeSingle(),
   ]);
-  const error = librasRes.error ?? ajustesRes.error ?? decoracionRes.error;
+  const error = librasRes.error ?? ajustesRes.error;
   if (error) throw new Error(error.message);
   const tipo = (t: string) => (t === "decoracion" ? ("decoracion" as const) : ("produccion" as const));
   return {
-    prodAutomatico: Object.fromEntries(prodAutomatico(dia, decoracionRes.data?.id ?? null)),
+    // PROD lo escribe la dueña (1 dic): los sugeridos no mueven la
+    // producción, solo se muestran de referencia (`prodAutomatico` en
+    // batidas.ts queda por si vuelve a usarse).
+    prodAutomatico: {},
     ajustes: (ajustesRes.data ?? []).map((a) => ({ ...a, tipo: tipo(a.tipo) })),
     libras: Object.fromEntries(
       (librasRes.data ?? [])

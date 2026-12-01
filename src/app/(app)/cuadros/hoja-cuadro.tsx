@@ -194,7 +194,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   useEffect(() => setCambios(principal.cambios), [principal.cambios]);
   useEffect(() => setAjustesBatida(batidas.ajustes), [batidas.ajustes]);
 
-  // DEC 1 = sin decorar, DEC n+1 = PROD n, PROD 1 = lo que hay que producir; lo
+  // DEC 1 = sin decorar, DEC n+1 = PROD n; PROD = lo que se escribe; lo
   // cambiado a mano manda.
   const efectivas = useMemo(
     () =>
@@ -539,8 +539,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
           <p className="text-muted-foreground">
             <span className="font-semibold text-foreground">DEC y PROD por batida</span>{" "}
             (una casilla por batida). En gris, lo automático: Dec 1 = lo que está sin
-            decorar; lo de cada Prod se decora en la batida siguiente; Prod 1 = lo que hay que producir
-            (sugeridos − sin decorar). Escribí el número y dale Enter: se guarda y
+            decorar; lo de cada Prod se decora en la batida siguiente. PROD lo
+            escribís vos (el Sugerido es solo de referencia). Escribí el número y dale Enter: se guarda y
             baja al producto de abajo. 0 en Dec = esa batida no se decora; borralo
             para volver a lo automático. «+ Batida» agrega otra (hasta {MAX_BATIDAS}). Las libras
             salen de Prod; en rojo, la batida que pasa de {MAX_LIBRAS_BATIDA} lb.
@@ -633,7 +633,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               )}
               <th
                 className={cn("border-l px-2 py-2 text-right font-semibold", col("produccion"))}
-                title="Suma de todas las sucursales"
+                title="Lo que hay que tener listo: lo que se manda a las tiendas + lo que le falta a Principal. Solo de referencia: no cambia la producción."
               >
                 Sugerido
               </th>
@@ -668,11 +668,19 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                   p,
                   tiendas
                 ),
-                total: sucursales.reduce((t, x) => t + (celdas[`${p.id}-${x.id}`]?.sugerido ?? 0), 0),
+              }));
+              // SUGERIDO (1 dic, solo de referencia): lo que hay que tener
+              // listo = lo que se manda a las tiendas + lo que le falta a
+              // Principal. No mueve la producción.
+              const conTotal = filas.map((f) => ({
+                ...f,
+                total:
+                  f.fila.tiendas.reduce((t, x) => t + (x.mandar ?? 0), 0) +
+                  (celdas[`${f.p.id}-${principal.id}`]?.sugerido ?? 0),
               }));
               // Total de la sección de masa, sin porciones (como en el Excel).
               const paraTotal = SECCIONES_CON_TOTAL.includes(categoria.toUpperCase())
-                ? filas.filter((f) => cuentaEnTotalSeccion(f.p))
+                ? conTotal.filter((f) => cuentaEnTotalSeccion(f.p))
                 : [];
               return (
                 <Fragment key={categoria}>
@@ -682,7 +690,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                       <span className="sticky left-3 print:static">{categoria}</span>
                     </td>
                   </tr>
-                  {filas.map(({ p, fila, total }) => {
+                  {conTotal.map(({ p, fila, total }) => {
                     const nombre = `${p.nombre}${p.tamano ? ` ${p.tamano}` : ""}`;
                     const editablePrincipal = principal.id !== null;
                     return (
