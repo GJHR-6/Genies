@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types";
 import { ordenarSucursales } from "./orden-sucursales";
 import { arrastre as sumarArrastre, diaProduccionAnterior } from "./no-enviados";
+import { diaAnterior } from "./fechas";
 
 export type CeldaSugerido = {
   objetivo: number;
@@ -126,6 +127,10 @@ export async function cargarReglas(
   }
 }
 
+function principalSucursalId(data: { id: number; es_principal: boolean }[] | null): number | null {
+  return (data ?? []).find((s) => s.es_principal)?.id ?? null;
+}
+
 /** Día de la semana (0=domingo … 6=sábado) de una fecha ISO. */
 export function diaSemana(fechaIso: string): number {
   return new Date(`${fechaIso}T12:00:00Z`).getUTCDay();
@@ -141,6 +146,10 @@ export async function cargarSugeridosDelDia(
   fecha: string
 ): Promise<SugeridosDelDia> {
   const dow = diaSemana(fecha);
+  // Domingo (1 dic 2026): Principal no abre; lo suyo sale de lo que anotó
+  // el sábado (si ese domingo no tiene fila propia del producto).
+  const sabado = dow === 0 ? diaAnterior(fecha) : null;
+  const fechasPrincipal = sabado ? [fecha, sabado] : [fecha];
 
   const [productosRes, sucursalesRes, reglasRes, sugeridosRes, principalRes, cambiosRes, arrastreRes] =
     await Promise.all([
@@ -165,14 +174,14 @@ export async function cargarSugeridosDelDia(
       ),
       supabase
         .from("v_sugeridos")
-        .select("producto_id, sucursal_id, saldo, sugerido, es_override")
-        .eq("fecha", fecha),
+        .select("fecha, producto_id, sucursal_id, saldo, sugerido, es_override")
+        .in("fecha", fechasPrincipal),
       supabase
         .from("movimientos_diarios")
         .select(
-          "producto_id, saldo_inicial, ingreso, devolucion, saldo_final, decorado, sin_decorar, restante, sucursales!inner(es_principal)"
+          "fecha, producto_id, saldo_inicial, ingreso, devolucion, saldo_final, decorado, sin_decorar, restante, sucursales!inner(es_principal)"
         )
-        .eq("fecha", fecha)
+        .in("fecha", fechasPrincipal)
         .eq("sucursales.es_principal", true),
       supabase
         .from("movimientos_diarios")
@@ -208,12 +217,34 @@ export async function cargarSugeridosDelDia(
       objetivos.set(`${r.producto_id}-${r.sucursal_id}`, r.objetivo);
     }
   }
+  // Domingo: lo que se hace es para el lunes, así que Principal usa su
+  // objetivo del lunes.
+  const objetivoLunes = new Map<number, number>();
+  if (dow === 0) {
+    for (const r of reglasRes.data ?? []) {
+      if (r.dia_semana === 1 && r.sucursal_id === principalSucursalId(sucursalesRes.data)) {
+        objetivoLunes.set(r.producto_id, r.objetivo);
+      }
+    }
+  }
 
+  const principalId =
+    (sucursalesRes.data ?? []).find((s) => s.es_principal)?.id ?? null;
   const capturas = new Map(
-    (sugeridosRes.data ?? []).map((s) => [
-      `${s.producto_id}-${s.sucursal_id}`,
-      s,
-    ])
+    (sugeridosRes.data ?? [])
+      .filter((s) => s.fecha === fecha)
+      .map((s) => [`${s.producto_id}-${s.sucursal_id}`, s])
+  );
+  // Domingo: el saldo de Principal del sábado (para su sugerido de hoy).
+  const saldoSabado = new Map(
+    (sugeridosRes.data ?? [])
+      .filter((s) => s.fecha === sabado && s.sucursal_id === principalId)
+      .map((s) => [s.producto_id, s.saldo])
+  );
+  const principalRows = (principalRes.data ?? []).filter(
+    (m) =>
+      m.fecha === fecha ||
+      !(principalRes.data ?? []).some((h) => h.fecha === fecha && h.producto_id === m.producto_id)
   );
 
   const productos = productosRes.data ?? [];
@@ -222,13 +253,11 @@ export async function cargarSugeridosDelDia(
     id,
     nombre,
   }));
-  const principalId =
-    (sucursalesRes.data ?? []).find((s) => s.es_principal)?.id ?? null;
   const sinDecorar: Record<number, number> = {};
   const decorado: Record<number, number> = {};
   const restante: Record<number, number> = {};
   const saldoPrincipal: Record<number, number> = {};
-  for (const m of principalRes.data ?? []) {
+  for (const m of principalRows) {
     if (m.sin_decorar > 0) sinDecorar[m.producto_id] = m.sin_decorar;
     if (m.decorado > 0) decorado[m.producto_id] = m.decorado;
     if (m.restante !== null) restante[m.producto_id] = m.restante;
@@ -251,6 +280,18 @@ export async function cargarSugeridosDelDia(
       const objetivo = objetivos.get(clave);
       if (objetivo === undefined) continue;
       const captura = capturas.get(clave);
+      const saldoSab = s.id === principalId && !captura ? saldoSabado.get(p.id) : undefined;
+      if (saldoSab !== undefined && saldoSab !== null) {
+        const objetivoPrincipal = objetivoLunes.get(p.id) ?? objetivo;
+        celdas[clave] = {
+          objetivo: objetivoPrincipal,
+          saldo: saldoSab,
+          sugerido: Math.max(objetivoPrincipal - saldoSab, 0),
+          esOverride: false,
+          conCaptura: true,
+        };
+        continue;
+      }
       celdas[clave] = {
         objetivo,
         saldo: captura?.saldo ?? null,

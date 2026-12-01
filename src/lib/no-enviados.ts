@@ -78,12 +78,13 @@ export function cuandoFue(fecha: string, hoy: string): string {
     .replace(/\./g, "");
 }
 
-/** El día con producción anterior a `fecha` (salta el domingo). */
+/**
+ * El día con producción anterior a `fecha`: el día de antes (desde el 1 dic
+ * 2026 el domingo también tiene cuadro, para el lunes).
+ */
 export function diaProduccionAnterior(fecha: string): string {
   const d = new Date(`${fecha}T12:00:00Z`);
-  do {
-    d.setUTCDate(d.getUTCDate() - 1);
-  } while (d.getUTCDay() === 0);
+  d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
 }
 
