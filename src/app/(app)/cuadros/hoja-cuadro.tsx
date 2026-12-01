@@ -583,7 +583,15 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               >
                 Total a enviar
               </th>
-              <th className={cn("border-l px-2 py-2 text-right font-semibold", col())}>Saldo</th>
+              <th
+                className={cn(
+                  COL_SALDO,
+                  "bg-primary px-1.5 py-2 text-right font-bold uppercase text-primary-foreground print:bg-black/20 print:text-black",
+                  col()
+                )}
+              >
+                Saldo
+              </th>
               <th
                 className={cn("border-l px-2 py-2 text-left font-semibold", col("produccion"))}
                 title="Cuánto se decora en cada batida: 1 = lo sin decorar; lo de cada PROD se decora en la batida siguiente"
@@ -742,10 +750,9 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         </td>
                         <td
                           className={cn(
-                            "border-l px-2 py-1.5 text-right font-bold tabular-nums",
-                            fila.saldo < 0
-                              ? "bg-destructive/10 text-destructive print:bg-transparent print:text-black"
-                              : "text-exito print:text-black",
+                            COL_SALDO,
+                            "px-1.5 py-1.5 text-right text-sm font-extrabold tabular-nums",
+                            fila.saldo < 0 ? SALDO_FALTA : SALDO_BIEN,
                             col()
                           )}
                           title={fila.saldo < 0 ? `Faltan ${-fila.saldo}` : "Alcanza con lo que hay en Principal"}
@@ -760,6 +767,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                             valores={(clase === "decoracion" ? efectivas.dec : efectivas.prod).get(p.id) ?? []}
                             escritos={escritoBatida}
                             numBatidas={numBatidas}
+                            soloTexto={vista === "todo"}
                             etiqueta={`${clase === "decoracion" ? "Dec" : "Prod"} de ${nombre}`}
                             alGuardar={(tanda, cantidad) =>
                               guardarBatida.mutate({ productoId: p.id, tipo: clase, tanda, cantidad })
@@ -877,10 +885,9 @@ function FilaTotalSeccion({
       />
       <td
         className={cn(
-          "border-l px-2 py-1.5 text-right tabular-nums",
-          fila.saldo < 0
-            ? "bg-destructive/10 text-destructive print:bg-transparent print:text-black"
-            : "text-exito print:text-black",
+          COL_SALDO,
+          "px-1.5 py-1.5 text-right text-sm font-extrabold tabular-nums",
+          fila.saldo < 0 ? SALDO_FALTA : SALDO_BIEN,
           col()
         )}
       >
@@ -924,6 +931,7 @@ function CeldaBatidas({
   valores,
   escritos,
   numBatidas,
+  soloTexto = false,
   etiqueta,
   alGuardar,
   className,
@@ -933,13 +941,25 @@ function CeldaBatidas({
   valores: readonly number[];
   escritos: ReadonlyMap<string, number>;
   numBatidas: number;
+  /** En la pestaña Todo (no entra a lo ancho): solo "21*6"; se escribe en Producción. */
+  soloTexto?: boolean;
   etiqueta: string;
   alGuardar: (tanda: number, cantidad: number | null) => void;
   className?: string;
 }) {
+  if (soloTexto) {
+    return (
+      <td
+        className={cn("whitespace-nowrap px-2 py-1.5 text-left tabular-nums", className)}
+        title="Para cambiarlo, pestaña Producción"
+      >
+        {tandasVisibles(valores, numBatidas)}
+      </td>
+    );
+  }
   return (
-    <td className={cn("px-1 py-0.5", className)}>
-      <div className="flex gap-0.5 print:hidden">
+    <td className={cn("px-0.5 py-0.5", className)}>
+      <div className="flex print:hidden">
         {indices(numBatidas).map((i) => {
           const escrito = escritos.get(claveBatida(productoId, tipo, i + 1));
           return (
@@ -1012,7 +1032,7 @@ function CasillaBatida({
       title={escrito !== null ? "Cambiado a mano · borralo para volver a lo automático" : "Automático · escribí para cambiarlo"}
       aria-label={`${etiqueta}${escrito !== null ? " (cambiado a mano)" : ""}`}
       className={cn(
-        "h-7 w-9 rounded border border-dashed border-border/70 bg-transparent px-1 text-right text-[inherit] tabular-nums",
+        "h-7 w-7 rounded border border-dashed border-border/70 bg-transparent px-0.5 text-right text-[inherit] tabular-nums",
         "placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none",
         escrito !== null && "border-solid border-primary/50 font-semibold text-primary"
       )}
@@ -1119,6 +1139,16 @@ function CampoNumero({
     />
   );
 }
+
+/**
+ * SALDO resaltado (1 dic, pedido de la dueña: más que «Total a enviar"):
+ * borde grueso a los lados, fondo del color de la marca y número grande.
+ */
+const COL_SALDO =
+  "border-x-2 border-primary print:border-black [print-color-adjust:exact]";
+const SALDO_BIEN = "bg-primary/15 text-exito print:bg-black/10 print:text-black";
+const SALDO_FALTA =
+  "bg-destructive/20 text-destructive print:bg-black/10 print:text-black";
 
 const BOTON_CELDA =
   "w-full min-w-12 rounded border border-dashed border-border/70 px-2 py-1 text-right tabular-nums hover:border-primary hover:bg-muted print:border-0";
