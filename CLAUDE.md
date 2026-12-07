@@ -221,3 +221,5 @@ La encargada entregó un segundo Excel (`DISTRIBUCION PRODUCCION Y DECORACION.xl
 
 ## Datos del cliente
 Catálogo real migrado desde el Excel (hito M2, migración `0003_catalogo_cliente.sql`); `supabase/seed.sql` quedó obsoleto. Interpretación de reglas y advertencias en `docs/M2-validacion.md` — validar con la administradora antes del piloto.
+
+- **Cuadro sin columna Principal** (7 dic, pedido del usuario): se quitó la columna PRINCIPAL (sugerido de Principal) del cuadro completo y de los totales de sección; SUGERIDO sigue sumando lo que le falta a Principal (`celdas[...principal.id].sugerido`). El sugerido de Principal se ajusta solo en `/sugeridos`. Se borró `CeldaMandar` (ya sin uso). En `/cuadros`, «Todo» se llama «Cuadro completo + hojas de pastelera» (botón «Imprimir cuadro completo y hojas»). La pestaña Despacho se queda, con una línea que explica para qué es (armar los envíos: solo lo que va a cada tienda).

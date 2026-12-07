@@ -25,7 +25,6 @@ import {
   type AjusteBatida,
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
-import { useRol } from "@/components/rol";
 
 /**
  * Lo que se ve en lugar de "nada": 0, nunca una casilla vacía (16 nov). La
@@ -133,14 +132,13 @@ const CAMPO_NUMERO = "h-8 w-16 text-right tabular-nums";
 /**
  * Cuadro completo, igual que INVENTARIO DIARIO del Excel:
  * PRODUCTO · DECO · SIN DECO · INV/TOTAL · (tienda · CM)… · SALDO ·
- * Principal · Sugerido. DECO y SIN DECO se guardan en el inventario de
+ * DEC · PROD · Restante · Sugerido. DECO y SIN DECO se guardan en el inventario de
  * Principal de hoy; lo de cada tienda es su sugerido (override). El SALDO
  * se recalcula al instante.
  */
 export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, principal, batidas, pedidos, mandarOverride: ajustesProp, arrastre = {} }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const puedeCambiarSugerido = useRol() !== "supervisor";
   const [celdas, setCeldas] = useState(celdasProp);
   const [decorado, setDecorado] = useState(principal.decorado);
   const [sinDecorar, setSinDecorar] = useState(principal.sinDecorar);
@@ -431,10 +429,9 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     mutacion.mutate({ ...edicion, numero });
   };
 
-  // Como INVENTARIO DIARIO: Principal no es columna de tienda (es el
-  // INV/TOTAL); va al final, antes del total.
+  // Principal no es columna de tienda (es DECO / SIN DECO / INV/TOTAL).
+  // Su sugerido ya no se ve aparte (7 dic): solo suma en SUGERIDO.
   const tiendas = sucursales.filter((x) => x.id !== principal.id);
-  const sucursalPrincipal = sucursales.find((x) => x.id === principal.id) ?? null;
 
   const grupos = useMemo(() => {
     const porCategoria = new Map<string, ProductoSugerido[]>();
@@ -450,7 +447,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const edicionProps = { edicion, setEdicion, confirmar };
   // Orden de las filas, para que Enter baje al producto de abajo en Todo.
   const ordenFilas = grupos.flatMap(([, lista]) => lista.map((p) => p.id));
-  const columnas = 4 + tiendas.length * 2 + 5 + (sucursalPrincipal ? 1 : 0) + 1 + numBatidas;
+  const columnas = 4 + tiendas.length * 2 + 5 + 1 + numBatidas;
   /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
   const escritoBatida = new Map(
     ajustesBatida.map((a) => [claveBatida(a.producto_id, a.tipo, a.tanda), a.cantidad])
@@ -493,6 +490,14 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       <div className="rounded-2xl border bg-muted/40 p-4 text-sm print:hidden">
         {vista === "despacho" ? (
           <div className="grid gap-3 sm:grid-cols-2">
+            <p className="sm:col-span-2">
+              <span className="font-semibold">¿Para qué es esta pestaña?</span>{" "}
+              <span className="text-muted-foreground">
+                Para armar los envíos: muestra solo lo que va a cada tienda,
+                sin las columnas de producción. Sirve para revisar o ajustar los
+                pedidos antes de empacar.
+              </span>
+            </p>
             <p>
               <span className="font-semibold">Lo que va a cada tienda.</span>{" "}
               <span className="text-muted-foreground">
@@ -505,7 +510,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               <span className="font-semibold">Total a enviar.</span>{" "}
               <span className="text-muted-foreground">
                 La suma de lo que se manda a las cinco tiendas, sin los cambios.
-                Lo de Principal (Deco, Sin deco, Saldo) está en la pestaña Todo.
+                Deco, Sin deco y Saldo de Principal están en la pestaña Todo.
               </span>
             </p>
           </div>
@@ -623,14 +628,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               >
                 Restante
               </th>
-              {sucursalPrincipal && (
-                <th
-                  className={cn("border-l px-2 py-2 text-right font-semibold", col())}
-                  title="Lo que necesita la vitrina de Principal"
-                >
-                  {sucursalPrincipal.nombre}
-                </th>
-              )}
               <th
                 className={cn("border-l px-2 py-2 text-right font-semibold", col("produccion"))}
                 title="Lo que hay que tener listo: lo que se manda a las tiendas + lo que le falta a Principal. Solo de referencia: no cambia la producción."
@@ -824,16 +821,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         ) : (
                           <Numero valor={null} className={cn("border-l", col("produccion"))} />
                         )}
-                        {sucursalPrincipal && (
-                          <CeldaMandar
-                            clave={`${p.id}-${sucursalPrincipal.id}`}
-                            celda={celdas[`${p.id}-${sucursalPrincipal.id}`]}
-                            etiqueta={`Sugerido de ${nombre} en ${sucursalPrincipal.nombre}`}
-                            className={cn("border-l", col())}
-                            editable={puedeCambiarSugerido}
-                            {...edicionProps}
-                          />
-                        )}
                         <td className={cn("border-l px-2 py-1.5 text-right font-semibold tabular-nums", col("produccion"))}>
                           {total || CERO}
                         </td>
@@ -845,14 +832,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                     <FilaTotalSeccion
                       categoria={categoria}
                       fila={sumarFilas(paraTotal.map((f) => f.fila))}
-                      principal={
-                        sucursalPrincipal
-                          ? paraTotal.reduce(
-                              (t, f) => t + (celdas[`${f.p.id}-${sucursalPrincipal.id}`]?.sugerido ?? 0),
-                              0
-                            )
-                          : null
-                      }
                       total={paraTotal.reduce((t, f) => t + f.total, 0)}
                       dec={sumarTandas(paraTotal.map((f) => efectivas.dec.get(f.p.id)))}
                       prod={sumarTandas(paraTotal.map((f) => efectivas.prod.get(f.p.id)))}
@@ -877,7 +856,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
 function FilaTotalSeccion({
   categoria,
   fila,
-  principal,
   total,
   dec,
   prod,
@@ -888,7 +866,6 @@ function FilaTotalSeccion({
 }: {
   categoria: string;
   fila: FilaHojaCompleta;
-  principal: number | null;
   total: number;
   dec: number[];
   prod: number[];
@@ -932,7 +909,6 @@ function FilaTotalSeccion({
       <Texto valor={tandasVisibles(dec, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Texto valor={tandasVisibles(prod, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Numero valor={restante || null} className={cn("border-l font-bold", col("produccion"))} />
-      {principal !== null && <Numero valor={principal} className={cn("border-l font-bold", col())} />}
       <td className={cn("border-l px-2 py-1.5 text-right tabular-nums", col("produccion"))}>{total || ""}</td>
       <CeldasLibras libras={libras} total numBatidas={numBatidas} className={col("produccion")} />
     </tr>
@@ -1417,82 +1393,6 @@ function CeldaEnviar({
         {mandar ?? CERO}
       </button>
       {referencia}
-    </td>
-  );
-}
-
-/** Lo que se le manda a una sucursal: se toca para cambiarlo. */
-function CeldaMandar({
-  clave,
-  celda,
-  etiqueta,
-  className,
-  editable = true,
-  edicion,
-  setEdicion,
-  confirmar,
-}: EdicionProps & {
-  clave: string;
-  celda: CeldaSugerido | undefined;
-  etiqueta: string;
-  className?: string;
-  /** Solo administración cambia sugeridos (supervisión no, 30 nov). */
-  editable?: boolean;
-}) {
-  if (!celda) {
-    return (
-      <td
-        className={cn("px-2 py-1.5 text-right text-muted-foreground", className)}
-        title="Este producto no tiene objetivo para esta tienda"
-      >
-        —
-      </td>
-    );
-  }
-  if (!editable) {
-    return (
-      <Numero
-        valor={celda.sugerido}
-        className={className}
-        titulo="El sugerido lo cambia solo administración"
-      />
-    );
-  }
-  if (edicion?.tipo === "mandar" && edicion.clave === clave) {
-    return (
-      <td className={cn("px-1 py-0.5 text-right", className)}>
-        <CampoNumero
-          valor={edicion.valor}
-          onChange={(v) => setEdicion({ tipo: "mandar", clave, valor: v })}
-          etiqueta={etiqueta}
-          confirmar={confirmar}
-          cancelar={() => setEdicion(null)}
-        />
-      </td>
-    );
-  }
-  return (
-    <td className={cn("px-1 py-0.5 text-right", className)}>
-      <button
-        type="button"
-        onClick={() =>
-          setEdicion({ tipo: "mandar", clave, valor: celda.esOverride ? String(celda.sugerido) : "" })
-        }
-        title={
-          celda.conCaptura
-            ? `Objetivo ${celda.objetivo} − saldo ${celda.saldo ?? 0}`
-            : `Sin captura hoy · objetivo ${celda.objetivo}`
-        }
-        className={cn(
-          BOTON_CELDA,
-          celda.esOverride ? "font-semibold text-primary" : "",
-          celda.conCaptura ? "" : "italic"
-        )}
-        aria-label={`${etiqueta}: ${celda.sugerido}${celda.esOverride ? " (ajustado)" : ""}`}
-      >
-        {celda.esOverride ? "• " : ""}
-        {celda.sugerido}
-      </button>
     </td>
   );
 }

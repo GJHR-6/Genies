@@ -146,8 +146,8 @@ test("Cuadros: se elige qué ver e imprimir", async ({ page }) => {
   await expect(deArea).toBeVisible();
   await expect(completo).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Todo", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Imprimir todo" })).toBeVisible();
+  await page.getByRole("link", { name: "Cuadro completo + hojas de pastelera", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Imprimir cuadro completo y hojas" })).toBeVisible();
   await expect(completo).toBeVisible();
   await expect(deArea).toBeVisible();
 });

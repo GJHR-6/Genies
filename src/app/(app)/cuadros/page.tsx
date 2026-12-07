@@ -55,7 +55,7 @@ type Ver = "todo" | "completo" | "areas";
 const OPCIONES_VER: { valor: Ver; etiqueta: string }[] = [
   { valor: "completo", etiqueta: "Cuadro completo" },
   { valor: "areas", etiqueta: "Hoja de cada pastelera" },
-  { valor: "todo", etiqueta: "Todo" },
+  { valor: "todo", etiqueta: "Cuadro completo + hojas de pastelera" },
 ];
 
 export default async function CuadrosPage({
@@ -263,7 +263,7 @@ export default async function CuadrosPage({
               ? "Imprimir cuadro completo"
               : ver === "areas"
                 ? "Imprimir hojas de pasteleras"
-                : "Imprimir todo"
+                : "Imprimir cuadro completo y hojas"
           }
         />
       </EncabezadoSeccion>
