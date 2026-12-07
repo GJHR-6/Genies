@@ -42,6 +42,20 @@ const FILA_SECCION =
 
 type Sucursal = { id: number; nombre: string };
 
+/*
+ * Columnas de cada tienda (7 dic, la dueña ve con dificultad): cada tienda
+ * es un bloque con línea gruesa del color de la marca a la izquierda y
+ * fondo rosado suave en una sí y otra no; entre lo que se manda y el CM,
+ * una línea punteada. Lo que se manda va en negrita, el CM en el rosado
+ * oscuro de la marca y el sugerido en una etiqueta chica aparte.
+ */
+const SEP_TIENDA = "border-l-2 border-l-primary/35 print:border-l-black";
+const SEP_CM = "border-l border-dashed border-l-primary/25 print:border-l-black/40";
+const franjaTienda = (i: number) => (i % 2 === 1 ? "bg-secondary/45 print:bg-transparent" : "");
+const TEXTO_CM = "text-secondary-foreground";
+/** «Total a enviar», en el rosado de la marca (antes amarillo). */
+const COL_TOTAL_ENVIAR = "border-l-2 border-l-primary/35 bg-secondary print:border-l-black print:bg-transparent";
+
 /** Lo que Principal anotó hoy, para DECO / SIN DECO / INV/TOTAL y CM. */
 export type DatosPrincipal = {
   id: number | null;
@@ -587,14 +601,21 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               <th className={cn("border-l px-2 py-2 text-right font-semibold", col())}>Deco</th>
               <th className={cn("px-2 py-2 text-right font-semibold", col("produccion"))}>Sin deco</th>
               <th className={cn("px-2 py-2 text-right font-semibold", col())}>Inv/Total</th>
-              {tiendas.map((t) => (
+              {tiendas.map((t, i) => (
                 <Fragment key={t.id}>
-                  <th className={cn("border-l px-2 py-2 text-right font-semibold", col("despacho"))}>{t.nombre}</th>
-                  <th className={cn("px-2 py-2 text-right font-medium text-muted-foreground", col("despacho"))}>CM</th>
+                  <th className={cn(SEP_TIENDA, franjaTienda(i), "px-2 py-2 text-right font-bold", col("despacho"))}>
+                    {t.nombre}
+                  </th>
+                  <th
+                    className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, "px-2 py-2 text-right font-semibold", col("despacho"))}
+                    title={`Cambio de ${t.nombre}`}
+                  >
+                    CM
+                  </th>
                 </Fragment>
               ))}
               <th
-                className={cn("border-l bg-yellow-100 px-2 py-2 text-right font-semibold dark:bg-yellow-500/20", col("despacho"))}
+                className={cn(COL_TOTAL_ENVIAR, "px-2 py-2 text-right font-bold text-secondary-foreground", col("despacho"))}
                 title="Suma de lo que se manda a las tiendas (sin los cambios)"
               >
                 Total a enviar
@@ -733,7 +754,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               clave={`${p.id}-${t.id}`}
                               tienda={fila.tiendas[i]}
                               etiqueta={`Lo que se manda de ${nombre} a ${t.nombre}`}
-                              className={cn("border-l", col("despacho"))}
+                              className={cn(SEP_TIENDA, franjaTienda(i), col("despacho"))}
                               {...edicionProps}
                             />
                             <CeldaEditable
@@ -749,7 +770,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               }
                               valor={fila.tiendas[i].cm ?? 0}
                               etiqueta={`CM de ${nombre} en ${t.nombre}`}
-                              className={cn("text-muted-foreground", col("despacho"))}
+                              className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, col("despacho"))}
                               confirmar={confirmar}
                               cancelar={() => setEdicion(null)}
                             />
@@ -757,7 +778,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         ))}
                         <td
                           className={cn(
-                            "border-l bg-yellow-50 px-2 py-1.5 text-right font-bold tabular-nums dark:bg-yellow-500/10",
+                            COL_TOTAL_ENVIAR,
+                            "px-2 py-1.5 text-right font-bold tabular-nums",
                             col("despacho")
                           )}
                           title="Suma de lo que se manda a las tiendas (sin los cambios)"
@@ -886,15 +908,15 @@ function FilaTotalSeccion({
       <Numero valor={fila.deco} className={cn("border-l font-bold", col())} />
       <Numero valor={fila.sinDeco} className={cn("font-bold", col("produccion"))} />
       <Numero valor={fila.invTotal} className={cn("font-bold", col())} />
-      {fila.tiendas.map((t) => (
+      {fila.tiendas.map((t, i) => (
         <Fragment key={t.sucursalId}>
-          <Numero valor={t.mandar} className={cn("border-l font-bold", col("despacho"))} />
-          <Numero valor={t.cm} apagado className={col("despacho")} />
+          <Numero valor={t.mandar} className={cn(SEP_TIENDA, franjaTienda(i), "font-bold", col("despacho"))} />
+          <Numero valor={t.cm} className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, col("despacho"))} />
         </Fragment>
       ))}
       <Numero
         valor={fila.tiendas.reduce((t, x) => t + (x.mandar ?? 0), 0)}
-        className={cn("border-l bg-yellow-50 font-bold dark:bg-yellow-500/10", col("despacho"))}
+        className={cn(COL_TOTAL_ENVIAR, "font-bold", col("despacho"))}
       />
       <td
         className={cn(
@@ -1347,8 +1369,13 @@ function CeldaEnviar({
         </span>
       )}
       {sugerido !== null && (
-        <span className="block text-[11px] leading-tight text-muted-foreground print:hidden">
-          sug. {sugerido}
+        <span className="mt-0.5 block print:hidden">
+          <span
+            className="inline-block rounded-sm border border-border bg-background/80 px-1 text-[11px] leading-tight text-muted-foreground"
+            title="Sugerido (solo de referencia)"
+          >
+            sug. {sugerido}
+          </span>
         </span>
       )}
     </>
@@ -1383,7 +1410,7 @@ function CeldaEnviar({
                 ? `Pedido de la tienda + ${arrastre} que no salieron ayer`
                 : "Pedido de la tienda"
         }
-        className={cn(BOTON_CELDA, ajustado && "font-semibold text-primary")}
+        className={cn(BOTON_CELDA, "font-bold", ajustado && "text-primary")}
         aria-label={`${etiqueta}: ${mandar ?? "sin pedido"}${ajustado ? " (ajustado)" : ""}${
           sugerido !== null ? `, sugerido ${sugerido}` : ""
         }`}
