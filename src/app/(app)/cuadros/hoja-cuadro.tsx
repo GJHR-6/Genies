@@ -25,7 +25,6 @@ import {
   type AjusteBatida,
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
-import { useRol } from "@/components/rol";
 
 /**
  * Lo que se ve en lugar de "nada": 0, nunca una casilla vacía (16 nov). La
@@ -42,6 +41,20 @@ const FILA_SECCION =
   "bg-yellow-300 text-black dark:bg-yellow-500/50 dark:text-foreground print:bg-yellow-200 [print-color-adjust:exact]";
 
 type Sucursal = { id: number; nombre: string };
+
+/*
+ * Columnas de cada tienda (7 dic, la dueña ve con dificultad): cada tienda
+ * es un bloque con línea gruesa del color de la marca a la izquierda y
+ * fondo rosado suave en una sí y otra no; entre lo que se manda y el CM,
+ * una línea punteada. Lo que se manda va en negrita, el CM en el rosado
+ * oscuro de la marca y el sugerido en una etiqueta chica aparte.
+ */
+const SEP_TIENDA = "border-l-2 border-l-primary/35 print:border-l-black";
+const SEP_CM = "border-l border-dashed border-l-primary/25 print:border-l-black/40";
+const franjaTienda = (i: number) => (i % 2 === 1 ? "bg-secondary/45 print:bg-transparent" : "");
+const TEXTO_CM = "text-secondary-foreground";
+/** «Total a enviar», en el rosado de la marca (antes amarillo). */
+const COL_TOTAL_ENVIAR = "border-l-2 border-l-primary/35 bg-secondary print:border-l-black print:bg-transparent";
 
 /** Lo que Principal anotó hoy, para DECO / SIN DECO / INV/TOTAL y CM. */
 export type DatosPrincipal = {
@@ -133,14 +146,13 @@ const CAMPO_NUMERO = "h-8 w-16 text-right tabular-nums";
 /**
  * Cuadro completo, igual que INVENTARIO DIARIO del Excel:
  * PRODUCTO · DECO · SIN DECO · INV/TOTAL · (tienda · CM)… · SALDO ·
- * Principal · Sugerido. DECO y SIN DECO se guardan en el inventario de
+ * DEC · PROD · Restante · Sugerido. DECO y SIN DECO se guardan en el inventario de
  * Principal de hoy; lo de cada tienda es su sugerido (override). El SALDO
  * se recalcula al instante.
  */
 export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, principal, batidas, pedidos, mandarOverride: ajustesProp, arrastre = {} }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const puedeCambiarSugerido = useRol() !== "supervisor";
   const [celdas, setCeldas] = useState(celdasProp);
   const [decorado, setDecorado] = useState(principal.decorado);
   const [sinDecorar, setSinDecorar] = useState(principal.sinDecorar);
@@ -431,10 +443,9 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     mutacion.mutate({ ...edicion, numero });
   };
 
-  // Como INVENTARIO DIARIO: Principal no es columna de tienda (es el
-  // INV/TOTAL); va al final, antes del total.
+  // Principal no es columna de tienda (es DECO / SIN DECO / INV/TOTAL).
+  // Su sugerido ya no se ve aparte (7 dic): solo suma en SUGERIDO.
   const tiendas = sucursales.filter((x) => x.id !== principal.id);
-  const sucursalPrincipal = sucursales.find((x) => x.id === principal.id) ?? null;
 
   const grupos = useMemo(() => {
     const porCategoria = new Map<string, ProductoSugerido[]>();
@@ -450,7 +461,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const edicionProps = { edicion, setEdicion, confirmar };
   // Orden de las filas, para que Enter baje al producto de abajo en Todo.
   const ordenFilas = grupos.flatMap(([, lista]) => lista.map((p) => p.id));
-  const columnas = 4 + tiendas.length * 2 + 5 + (sucursalPrincipal ? 1 : 0) + 1 + numBatidas;
+  const columnas = 4 + tiendas.length * 2 + 5 + 1 + numBatidas;
   /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
   const escritoBatida = new Map(
     ajustesBatida.map((a) => [claveBatida(a.producto_id, a.tipo, a.tanda), a.cantidad])
@@ -493,6 +504,14 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       <div className="rounded-2xl border bg-muted/40 p-4 text-sm print:hidden">
         {vista === "despacho" ? (
           <div className="grid gap-3 sm:grid-cols-2">
+            <p className="sm:col-span-2">
+              <span className="font-semibold">¿Para qué es esta pestaña?</span>{" "}
+              <span className="text-muted-foreground">
+                Para armar los envíos: muestra solo lo que va a cada tienda,
+                sin las columnas de producción. Sirve para revisar o ajustar los
+                pedidos antes de empacar.
+              </span>
+            </p>
             <p>
               <span className="font-semibold">Lo que va a cada tienda.</span>{" "}
               <span className="text-muted-foreground">
@@ -505,7 +524,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               <span className="font-semibold">Total a enviar.</span>{" "}
               <span className="text-muted-foreground">
                 La suma de lo que se manda a las cinco tiendas, sin los cambios.
-                Lo de Principal (Deco, Sin deco, Saldo) está en la pestaña Todo.
+                Deco, Sin deco y Saldo de Principal están en la pestaña Todo.
               </span>
             </p>
           </div>
@@ -582,14 +601,21 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               <th className={cn("border-l px-2 py-2 text-right font-semibold", col())}>Deco</th>
               <th className={cn("px-2 py-2 text-right font-semibold", col("produccion"))}>Sin deco</th>
               <th className={cn("px-2 py-2 text-right font-semibold", col())}>Inv/Total</th>
-              {tiendas.map((t) => (
+              {tiendas.map((t, i) => (
                 <Fragment key={t.id}>
-                  <th className={cn("border-l px-2 py-2 text-right font-semibold", col("despacho"))}>{t.nombre}</th>
-                  <th className={cn("px-2 py-2 text-right font-medium text-muted-foreground", col("despacho"))}>CM</th>
+                  <th className={cn(SEP_TIENDA, franjaTienda(i), "px-2 py-2 text-right font-bold", col("despacho"))}>
+                    {t.nombre}
+                  </th>
+                  <th
+                    className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, "px-2 py-2 text-right font-semibold", col("despacho"))}
+                    title={`Cambio de ${t.nombre}`}
+                  >
+                    CM
+                  </th>
                 </Fragment>
               ))}
               <th
-                className={cn("border-l bg-yellow-100 px-2 py-2 text-right font-semibold dark:bg-yellow-500/20", col("despacho"))}
+                className={cn(COL_TOTAL_ENVIAR, "px-2 py-2 text-right font-bold text-secondary-foreground", col("despacho"))}
                 title="Suma de lo que se manda a las tiendas (sin los cambios)"
               >
                 Total a enviar
@@ -623,14 +649,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               >
                 Restante
               </th>
-              {sucursalPrincipal && (
-                <th
-                  className={cn("border-l px-2 py-2 text-right font-semibold", col())}
-                  title="Lo que necesita la vitrina de Principal"
-                >
-                  {sucursalPrincipal.nombre}
-                </th>
-              )}
               <th
                 className={cn("border-l px-2 py-2 text-right font-semibold", col("produccion"))}
                 title="Lo que hay que tener listo: lo que se manda a las tiendas + lo que le falta a Principal. Solo de referencia: no cambia la producción."
@@ -736,7 +754,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               clave={`${p.id}-${t.id}`}
                               tienda={fila.tiendas[i]}
                               etiqueta={`Lo que se manda de ${nombre} a ${t.nombre}`}
-                              className={cn("border-l", col("despacho"))}
+                              className={cn(SEP_TIENDA, franjaTienda(i), col("despacho"))}
                               {...edicionProps}
                             />
                             <CeldaEditable
@@ -752,7 +770,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               }
                               valor={fila.tiendas[i].cm ?? 0}
                               etiqueta={`CM de ${nombre} en ${t.nombre}`}
-                              className={cn("text-muted-foreground", col("despacho"))}
+                              className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, col("despacho"))}
                               confirmar={confirmar}
                               cancelar={() => setEdicion(null)}
                             />
@@ -760,7 +778,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         ))}
                         <td
                           className={cn(
-                            "border-l bg-yellow-50 px-2 py-1.5 text-right font-bold tabular-nums dark:bg-yellow-500/10",
+                            COL_TOTAL_ENVIAR,
+                            "px-2 py-1.5 text-right font-bold tabular-nums",
                             col("despacho")
                           )}
                           title="Suma de lo que se manda a las tiendas (sin los cambios)"
@@ -824,16 +843,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         ) : (
                           <Numero valor={null} className={cn("border-l", col("produccion"))} />
                         )}
-                        {sucursalPrincipal && (
-                          <CeldaMandar
-                            clave={`${p.id}-${sucursalPrincipal.id}`}
-                            celda={celdas[`${p.id}-${sucursalPrincipal.id}`]}
-                            etiqueta={`Sugerido de ${nombre} en ${sucursalPrincipal.nombre}`}
-                            className={cn("border-l", col())}
-                            editable={puedeCambiarSugerido}
-                            {...edicionProps}
-                          />
-                        )}
                         <td className={cn("border-l px-2 py-1.5 text-right font-semibold tabular-nums", col("produccion"))}>
                           {total || CERO}
                         </td>
@@ -845,14 +854,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                     <FilaTotalSeccion
                       categoria={categoria}
                       fila={sumarFilas(paraTotal.map((f) => f.fila))}
-                      principal={
-                        sucursalPrincipal
-                          ? paraTotal.reduce(
-                              (t, f) => t + (celdas[`${f.p.id}-${sucursalPrincipal.id}`]?.sugerido ?? 0),
-                              0
-                            )
-                          : null
-                      }
                       total={paraTotal.reduce((t, f) => t + f.total, 0)}
                       dec={sumarTandas(paraTotal.map((f) => efectivas.dec.get(f.p.id)))}
                       prod={sumarTandas(paraTotal.map((f) => efectivas.prod.get(f.p.id)))}
@@ -877,7 +878,6 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
 function FilaTotalSeccion({
   categoria,
   fila,
-  principal,
   total,
   dec,
   prod,
@@ -888,7 +888,6 @@ function FilaTotalSeccion({
 }: {
   categoria: string;
   fila: FilaHojaCompleta;
-  principal: number | null;
   total: number;
   dec: number[];
   prod: number[];
@@ -909,15 +908,15 @@ function FilaTotalSeccion({
       <Numero valor={fila.deco} className={cn("border-l font-bold", col())} />
       <Numero valor={fila.sinDeco} className={cn("font-bold", col("produccion"))} />
       <Numero valor={fila.invTotal} className={cn("font-bold", col())} />
-      {fila.tiendas.map((t) => (
+      {fila.tiendas.map((t, i) => (
         <Fragment key={t.sucursalId}>
-          <Numero valor={t.mandar} className={cn("border-l font-bold", col("despacho"))} />
-          <Numero valor={t.cm} apagado className={col("despacho")} />
+          <Numero valor={t.mandar} className={cn(SEP_TIENDA, franjaTienda(i), "font-bold", col("despacho"))} />
+          <Numero valor={t.cm} className={cn(SEP_CM, franjaTienda(i), TEXTO_CM, col("despacho"))} />
         </Fragment>
       ))}
       <Numero
         valor={fila.tiendas.reduce((t, x) => t + (x.mandar ?? 0), 0)}
-        className={cn("border-l bg-yellow-50 font-bold dark:bg-yellow-500/10", col("despacho"))}
+        className={cn(COL_TOTAL_ENVIAR, "font-bold", col("despacho"))}
       />
       <td
         className={cn(
@@ -932,7 +931,6 @@ function FilaTotalSeccion({
       <Texto valor={tandasVisibles(dec, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Texto valor={tandasVisibles(prod, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Numero valor={restante || null} className={cn("border-l font-bold", col("produccion"))} />
-      {principal !== null && <Numero valor={principal} className={cn("border-l font-bold", col())} />}
       <td className={cn("border-l px-2 py-1.5 text-right tabular-nums", col("produccion"))}>{total || ""}</td>
       <CeldasLibras libras={libras} total numBatidas={numBatidas} className={col("produccion")} />
     </tr>
@@ -1371,8 +1369,13 @@ function CeldaEnviar({
         </span>
       )}
       {sugerido !== null && (
-        <span className="block text-[11px] leading-tight text-muted-foreground print:hidden">
-          sug. {sugerido}
+        <span className="mt-0.5 block print:hidden">
+          <span
+            className="inline-block rounded-sm border border-border bg-background/80 px-1 text-[11px] leading-tight text-muted-foreground"
+            title="Sugerido (solo de referencia)"
+          >
+            sug. {sugerido}
+          </span>
         </span>
       )}
     </>
@@ -1407,7 +1410,7 @@ function CeldaEnviar({
                 ? `Pedido de la tienda + ${arrastre} que no salieron ayer`
                 : "Pedido de la tienda"
         }
-        className={cn(BOTON_CELDA, ajustado && "font-semibold text-primary")}
+        className={cn(BOTON_CELDA, "font-bold", ajustado && "text-primary")}
         aria-label={`${etiqueta}: ${mandar ?? "sin pedido"}${ajustado ? " (ajustado)" : ""}${
           sugerido !== null ? `, sugerido ${sugerido}` : ""
         }`}
@@ -1417,82 +1420,6 @@ function CeldaEnviar({
         {mandar ?? CERO}
       </button>
       {referencia}
-    </td>
-  );
-}
-
-/** Lo que se le manda a una sucursal: se toca para cambiarlo. */
-function CeldaMandar({
-  clave,
-  celda,
-  etiqueta,
-  className,
-  editable = true,
-  edicion,
-  setEdicion,
-  confirmar,
-}: EdicionProps & {
-  clave: string;
-  celda: CeldaSugerido | undefined;
-  etiqueta: string;
-  className?: string;
-  /** Solo administración cambia sugeridos (supervisión no, 30 nov). */
-  editable?: boolean;
-}) {
-  if (!celda) {
-    return (
-      <td
-        className={cn("px-2 py-1.5 text-right text-muted-foreground", className)}
-        title="Este producto no tiene objetivo para esta tienda"
-      >
-        —
-      </td>
-    );
-  }
-  if (!editable) {
-    return (
-      <Numero
-        valor={celda.sugerido}
-        className={className}
-        titulo="El sugerido lo cambia solo administración"
-      />
-    );
-  }
-  if (edicion?.tipo === "mandar" && edicion.clave === clave) {
-    return (
-      <td className={cn("px-1 py-0.5 text-right", className)}>
-        <CampoNumero
-          valor={edicion.valor}
-          onChange={(v) => setEdicion({ tipo: "mandar", clave, valor: v })}
-          etiqueta={etiqueta}
-          confirmar={confirmar}
-          cancelar={() => setEdicion(null)}
-        />
-      </td>
-    );
-  }
-  return (
-    <td className={cn("px-1 py-0.5 text-right", className)}>
-      <button
-        type="button"
-        onClick={() =>
-          setEdicion({ tipo: "mandar", clave, valor: celda.esOverride ? String(celda.sugerido) : "" })
-        }
-        title={
-          celda.conCaptura
-            ? `Objetivo ${celda.objetivo} − saldo ${celda.saldo ?? 0}`
-            : `Sin captura hoy · objetivo ${celda.objetivo}`
-        }
-        className={cn(
-          BOTON_CELDA,
-          celda.esOverride ? "font-semibold text-primary" : "",
-          celda.conCaptura ? "" : "italic"
-        )}
-        aria-label={`${etiqueta}: ${celda.sugerido}${celda.esOverride ? " (ajustado)" : ""}`}
-      >
-        {celda.esOverride ? "• " : ""}
-        {celda.sugerido}
-      </button>
     </td>
   );
 }
