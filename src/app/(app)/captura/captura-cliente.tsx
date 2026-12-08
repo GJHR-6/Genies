@@ -930,8 +930,9 @@ export function CapturaCliente({
       )}
 
       {grupos.map(([categoria, lista]) => (
-        <div key={categoria} className="space-y-2">
-          <h2 className="pt-1 text-sm font-semibold text-muted-foreground">
+        <div key={categoria} className="space-y-3">
+          {/* Sección bien marcada (7 dic: en las tiendas cuesta distinguir). */}
+          <h2 className="mt-2 rounded-md bg-muted px-3 py-1.5 text-sm font-bold uppercase tracking-wide text-foreground">
             {categoria}
           </h2>
           {lista.map((producto) => {
@@ -947,9 +948,12 @@ export function CapturaCliente({
             return (
               <div
                 key={producto.id}
-                className="rounded-lg border bg-card p-3 shadow-xs"
+                // Cada producto es una tarjeta con borde de la marca a la
+                // izquierda y el nombre en una franja rosada arriba (7 dic:
+                // en las tiendas cuesta distinguir un producto del otro).
+                className="overflow-hidden rounded-xl border border-l-4 border-primary/25 border-l-primary/70 bg-card p-3 shadow-sm"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="-mx-3 -mt-3 flex items-start justify-between gap-2 border-b border-primary/15 bg-secondary/70 px-3 py-2">
                   <div className="min-w-0">
                     {/* Sugerido de hoy, chico arriba a la izquierda (tiendas). */}
                     {!esPrincipal && sugeridos[producto.id] !== undefined && (
@@ -960,7 +964,7 @@ export function CapturaCliente({
                         Sugerido: <span className="font-semibold text-foreground">{sugeridos[producto.id]}</span>
                       </p>
                     )}
-                    <p className="font-medium leading-tight">
+                    <p className="text-base font-bold leading-tight">
                       {producto.nombre}
                       {producto.tamano ? ` · ${producto.tamano}` : ""}
                     </p>

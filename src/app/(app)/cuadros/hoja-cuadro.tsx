@@ -53,6 +53,14 @@ const SEP_TIENDA = "border-l-2 border-l-primary/35 print:border-l-black";
 const SEP_CM = "border-l border-dashed border-l-primary/25 print:border-l-black/40";
 const franjaTienda = (i: number) => (i % 2 === 1 ? "bg-secondary/45 print:bg-transparent" : "");
 const TEXTO_CM = "text-secondary-foreground";
+/*
+ * Libras por batida (7 dic: quedaban pegadas): cada batida con ancho mínimo
+ * y línea punteada entre ellas; el bloque empieza con línea gruesa y fondo
+ * suave. El ancho no lo achica la vista compacta de «Todo».
+ */
+const COL_LIBRAS =
+  "min-w-[3.25rem] border-l border-dashed border-l-primary/25 bg-muted/50 print:min-w-0 print:border-l-black/40 print:bg-transparent";
+const SEP_LIBRAS = "border-l-2 border-solid border-l-primary/35 print:border-l-black";
 /** «Total a enviar», en el rosado de la marca (antes amarillo). */
 const COL_TOTAL_ENVIAR = "border-l-2 border-l-primary/35 bg-secondary print:border-l-black print:bg-transparent";
 
@@ -658,10 +666,10 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               {BATIDAS.map((i) => (
                 <th
                   key={i}
-                  className={cn("px-2 py-2 text-right font-semibold", i === 0 && "border-l", col("produccion"))}
+                  className={cn(COL_LIBRAS, "px-2 py-2 text-right font-semibold", i === 0 && SEP_LIBRAS, col("produccion"))}
                   title={`Libras de masa en la batida ${i + 1} (máximo ${MAX_LIBRAS_BATIDA} lb)`}
                 >
-                  {i + 1}
+                  B{i + 1}
                   <span className="block font-normal normal-case">lb</span>
                 </th>
               ))}
@@ -1143,9 +1151,9 @@ function CeldasLibras({
           <td
             key={i}
             className={cn(
+              COL_LIBRAS,
               "px-2 py-1.5 text-right tabular-nums",
-              i === 0 && "border-l",
-              !total && "text-muted-foreground",
+              i === 0 && SEP_LIBRAS,
               excede && "bg-destructive/10 text-destructive print:bg-transparent print:text-black",
               className
             )}
