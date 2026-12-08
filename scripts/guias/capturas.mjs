@@ -218,7 +218,7 @@ async function pasosCuadros(g, p, admin) {
   await g.paso(p, "Pestaña Producción: DEC y PROD por batida", "Una casilla por batida. Escribí el número y presioná Enter: se guarda y baja al producto de abajo. En gris, lo automático: DEC 1 = lo sin decorar, y lo de cada PROD se decora en la batida siguiente.", p.locator('[aria-label^="Prod de"][aria-label*="batida 1"]').first());
   await g.paso(p, "Agregá una batida", "«+ Batida» agrega otra columna (hasta 10).", p.getByRole("button", { name: "+ Batida" }));
   await g.paso(p, "Restante", "Lo que queda sin decorar. En gris, la cuenta automática; si escribís un número, manda el tuyo.", p.getByRole("button", { name: /^Restante de VAINILLA 6X2/ }));
-  await g.paso(p, "Total de masa por sección", "Al final de VAINILLA, CHOCOLATE y MIXTO, la fila «Total … sin porciones» suma la masa. CHOCOLATE incluye dulce de leche y crispie / fudge.", p.locator("tr", { hasText: "Total CHOCOLATE" }).first());
+  await g.paso(p, "Total de masa por sección", "Al final de VAINILLA, CHOCOLATE y MIXTO, la fila «Total … sin porciones» suma la masa. CHOCOLATE incluye dulce de leche, crispie y fudge.", p.locator("tr", { hasText: "Total CHOCOLATE" }).first());
   await g.paso(p, "Libras por batida", "B1, B2… = libras de masa de cada batida (PROD × libras por unidad). En rojo, la batida que pasa de 100 lb.", p.locator("th", { hasText: /^B1/ }).first());
   await p.getByRole("tab", { name: "Todo" }).click();
   await p.waitForTimeout(600);
