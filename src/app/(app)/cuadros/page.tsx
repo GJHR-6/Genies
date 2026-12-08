@@ -69,21 +69,9 @@ export default async function CuadrosPage({
   const hoy = hoyTegucigalpa();
   const fecha = fechaElegida(params.fecha, hoy);
   const ver: Ver = params.ver === "completo" || params.ver === "areas" ? params.ver : "todo";
+  // El domingo no lleva color (7 dic) pero sí tiene cuadro: se prepara lo
+  // del lunes.
   const color = colorDelDia(fecha);
-
-  // Sin color no hay producción (desde el 1 dic todos los días tienen).
-  if (!color) {
-    return (
-      <section className="flex flex-col gap-4">
-        <EncabezadoSeccion grupo={GRUPO_HOY} actual="cuadros" />
-        <ElegirDia fecha={fecha} hoy={hoy} ruta="/cuadros" />
-        <Aviso tipo="info">
-          Ese día es domingo: no hay producción. Los cuadros salen de lunes a
-          sábado.
-        </Aviso>
-      </section>
-    );
-  }
 
   let dia: SugeridosDelDia;
   let areas: { id: number; nombre: string; encargadas: string }[];
@@ -185,7 +173,7 @@ export default async function CuadrosPage({
       .filter((f) => !soloConCantidad || f.cantidad > 0);
   const minimoDe = (id: number) =>
     dia.principalId === null ? null : (celdas[`${id}-${dia.principalId}`]?.objetivo ?? null);
-  // El domingo se produce para el lunes (rosado): va en la columna Lunes.
+  // El domingo se prepara lo del lunes (sin color): va en la columna Lunes.
   const hoySemana = diaSemana(fecha) || 1;
   // Al imprimir, solo el día de hoy (26 nov: ahorrar papel); en pantalla,
   // toda la semana.
@@ -507,7 +495,7 @@ export default async function CuadrosPage({
           </table>
           </div>
           <p className="mt-2 text-xs text-muted-foreground print:text-black/60">
-            Mínimo = lo que Principal debe tener. Hoy ({color.nombre.toLowerCase()})
+            Mínimo = lo que Principal debe tener. Hoy{color ? ` (${color.nombre.toLowerCase()})` : ""}
             ya trae lo que hay que {esDecoracion ? "decorar" : "producir"}
 , en una casilla por batida (B1, B2…){esDecoracion ? " y el SALDO al final" : ""}.
             <span className="print:hidden"> Los demás días se llenan a mano; al imprimir sale solo hoy.</span>

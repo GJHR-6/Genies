@@ -12,7 +12,6 @@ import { createClient } from "@/lib/supabase/server";
 import { obtenerPerfil } from "@/lib/supabase/perfil";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { diaProduccionAnterior } from "@/lib/no-enviados";
-import { colorDelDia } from "@/lib/color-dia";
 import { noAbre } from "@/lib/dias-cerrados";
 import { GRUPO_HOY, type ClaveHoy } from "@/lib/grupos";
 import { pasoDelDia, saludo } from "@/lib/paso-del-dia";
@@ -27,7 +26,6 @@ export default async function HoyPage() {
   const supabase = await createClient();
   const perfil = await obtenerPerfil();
   const fecha = hoyTegucigalpa();
-  const color = colorDelDia(fecha);
 
   const [sucursales, cierres, ajustes, noEnviados] = await Promise.all([
     supabase.from("sucursales").select("id, nombre, es_principal").eq("activa", true),
@@ -55,7 +53,9 @@ export default async function HoyPage() {
   ).length;
 
   const paso = pasoDelDia({
-    esDomingo: !color,
+    // El domingo también hay cuadro (se prepara lo del lunes), aunque no
+    // lleve color.
+    esDomingo: false,
     tiendasTotal,
     tiendasCerradas,
   });
@@ -75,11 +75,9 @@ export default async function HoyPage() {
             ? "1 número cambiado a mano"
             : `${nAjustes} números cambiados a mano`,
     },
-    cuadros: color
-      ? todasCerradas
-        ? { texto: "Listos para imprimir", tono: "exito" }
-        : { texto: "Se pueden ver; aún faltan tiendas", tono: "aviso" }
-      : { texto: "Domingo: sin cuadros" },
+    cuadros: todasCerradas
+      ? { texto: "Listos para imprimir", tono: "exito" }
+      : { texto: "Se pueden ver; aún faltan tiendas", tono: "aviso" },
     envios: estadoEnvios(noEnviados.data ?? []),
   };
 
@@ -132,18 +130,16 @@ export default async function HoyPage() {
         />
       </div>
 
-      {color && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">
-            Hojas para imprimir · iguales al Excel, cada una en su página
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {HOJAS.map((h) => (
-              <BotonHoja key={h.href} {...h} />
-            ))}
-          </div>
+      <div className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">
+          Hojas para imprimir · iguales al Excel, cada una en su página
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {HOJAS.map((h) => (
+            <BotonHoja key={h.href} {...h} />
+          ))}
         </div>
-      )}
+      </div>
     </section>
   );
 }

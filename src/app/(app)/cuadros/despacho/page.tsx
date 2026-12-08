@@ -7,7 +7,6 @@ import {
   type ProductoSugerido,
   type SugeridosDelDia,
 } from "@/lib/sugeridos";
-import { colorDelDia } from "@/lib/color-dia";
 import { ChipColorDia } from "@/components/color-dia";
 import { Aviso } from "@/components/encabezado-seccion";
 import { ordenarProductos } from "@/lib/orden-productos";
@@ -33,15 +32,6 @@ export default async function DespachoPage({
   // Hoy, o un día anterior para revisarlo o reimprimirlo (?fecha=).
   const hoy = hoyTegucigalpa();
   const fecha = fechaElegida(fechaParam, hoy);
-
-  if (!colorDelDia(fecha)) {
-    return (
-      <section className="flex flex-col gap-4">
-        <Encabezado fecha={fecha} hoy={hoy} />
-        <Aviso tipo="info">Ese día es domingo: no hay despacho.</Aviso>
-      </section>
-    );
-  }
 
   let dia: SugeridosDelDia;
   try {
