@@ -15,7 +15,7 @@ const GUIAS = {
     titulo: "Guía de Principal",
     para: "Para la encargada de Principal",
     lead: "En Principal solo se anota cuántos pasteles hay decorados y sin decorar. Con eso se arma el cuadro del día.",
-    movil: true,
+    movil: false,
   },
   despacho: {
     titulo: "Guía de Despacho",
@@ -150,7 +150,7 @@ footer { padding-top: 24px; border-top: 1px solid var(--line); color: var(--mute
   <ol class="pasos">
 ${items}
   </ol>
-  <footer>Capturas de genies-zeta.vercel.app tomadas el 7 de diciembre de 2026. Los números son los de ese día: en tu pantalla salen los tuyos.</footer>
+  <footer>Capturas de genies-zeta.vercel.app tomadas el 8 de diciembre de 2026 (las del cuadro, del lunes 7). Los números son los de esos días: en tu pantalla salen los tuyos.</footer>
 </main>
 `;
   fs.writeFileSync(path.join(dir, "guia.html"), html);
