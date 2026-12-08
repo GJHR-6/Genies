@@ -12,9 +12,9 @@ describe("colorDelDia", () => {
     expect(colorDelDia("2026-07-18")?.nombre).toBe("Negro");
   });
 
-  it("domingo se produce para el lunes: rosado", () => {
-    expect(colorDelDia("2026-07-12")?.nombre).toBe("Rosado");
-    expect(colorDelDia("2026-11-29")?.nombre).toBe("Rosado");
+  it("el domingo no lleva color", () => {
+    expect(colorDelDia("2026-07-12")).toBeNull();
+    expect(colorDelDia("2026-12-06")).toBeNull();
   });
 
   it("cada color define fondo y texto legibles", () => {
