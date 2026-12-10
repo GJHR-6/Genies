@@ -178,3 +178,12 @@ insert into reglas_sugerido (producto_id, sucursal_id, dia_semana, objetivo) val
 delete from reglas_sugerido where producto_id = 137 and sucursal_id = 1; -- COPENHAGUE PEQUEÑO
 insert into reglas_sugerido (producto_id, sucursal_id, dia_semana, objetivo) values (137, 1, null, 8);
 commit;
+
+-- Confirmado por el usuario (10 dic): CHEESECAKE PEQ F-O-MAR «1 CADA UNO» = OREO, FRESA y MARACUYA
+-- 1 por tienda y 8 en Principal cada uno (CHEESECAKE PEQUEÑO no cambia). Altara «1V/2S» = viernes / sábado (como está).
+begin;
+delete from reglas_sugerido where producto_id in (166, 167, 168);
+insert into reglas_sugerido (producto_id, sucursal_id, dia_semana, objetivo)
+select p, s, null, case when s = 1 then 8 else 1 end
+from unnest(array[166, 167, 168]) p cross join unnest(array[1, 2, 3, 4, 5, 6]) s;
+commit;
