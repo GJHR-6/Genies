@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { cargarSugeridosDelDia } from "@/lib/sugeridos";
 import { CuadroCompleto, cargarDatosBatidas } from "../cuadros/cuadro-completo";
-import { BotonImprimir } from "../cuadros/boton-imprimir";
+import { OpcionesImpresion } from "../cuadros/opciones-impresion";
 import { ordenarSucursales } from "@/lib/orden-sucursales";
 import { veTodasLasSucursales } from "@/lib/roles";
 import { normalizarAnterior } from "@/lib/cola-offline";
@@ -164,7 +164,7 @@ export default async function HistorialPage({
         datosCuadro ? (
           <>
             <div className="flex justify-end print:hidden">
-              <BotonImprimir texto="Imprimir cuadro" />
+              <OpcionesImpresion texto="Imprimir cuadro" />
             </div>
             <CuadroCompleto fecha={fecha} dia={datosCuadro[0]} batidas={datosCuadro[1]} />
           </>

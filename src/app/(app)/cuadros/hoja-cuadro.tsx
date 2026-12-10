@@ -199,11 +199,18 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       /* sin almacenamiento: vale solo para esta visita */
     }
   };
-  /** Clases de una columna: escondida si no es de la pestaña (al imprimir, sí). */
+  /**
+   * Clases de una columna: escondida en pantalla si no es de la pestaña.
+   * Al imprimir manda lo elegido en «Imprimir…» (10 dic): cada columna lleva
+   * su grupo (`col-despacho`, `col-produccion`; las de solo «Todo»,
+   * `col-todo`) y `globals.css` esconde los grupos que no se imprimen.
+   */
   const col = (...grupos: Exclude<Vista, "todo">[]) =>
-    vista === "todo" || grupos.includes(vista as Exclude<Vista, "todo">)
-      ? ""
-      : "hidden print:table-cell";
+    cn(
+      vista === "todo" || grupos.includes(vista as Exclude<Vista, "todo">) ? "" : "hidden",
+      "print:table-cell",
+      grupos.length > 0 ? grupos.map((g) => `col-${g}`).join(" ") : "col-todo"
+    );
 
   // Al recargar (router.refresh) llegan los datos frescos del servidor.
   useEffect(() => setCeldas(celdasProp), [celdasProp]);
@@ -576,8 +583,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
         <p className="mt-2 text-xs text-muted-foreground">
           <span className="font-semibold text-primary">• 12</span> = cambiado a
           mano · <span className="italic">12</span> en cursiva = la tienda aún no
-          anota ese producto · — = la tienda no lleva ese producto · Al imprimir
-          sale la hoja completa, con todas las columnas.
+          anota ese producto · — = la tienda no lleva ese producto · Al imprimir,
+          en «Imprimir…» elegís qué columnas, el papel y el tamaño de la letra.
         </p>
       </div>
 
@@ -594,11 +601,11 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       <div className="max-h-[80vh] overflow-auto rounded-lg border print:max-h-none print:overflow-visible print:rounded-none print:border-0">
         <table
           className={cn(
-            "w-full border-collapse text-sm print:min-w-0 print:text-[9.5px]",
+            "tabla-cuadro w-full border-collapse text-sm print:min-w-0",
             // «Todo» tiene muchas columnas: más compacto para que entre en
             // pantalla sin mover de lado (26 nov). Al imprimir, igual que antes.
             vista === "todo" &&
-              "text-[11px] [&_td]:px-1 [&_th]:px-1 [&_td_button]:min-w-8 [&_td_button]:px-0.5 print:text-[9.5px] print:[&_td]:px-2 print:[&_th]:px-2"
+              "text-[11px] [&_td]:px-1 [&_th]:px-1 [&_td_button]:min-w-8 [&_td_button]:px-0.5"
           )}
         >
           <thead className="sticky top-0 z-[2] bg-muted shadow-[0_1px_0_var(--border)] print:static print:bg-transparent print:shadow-none">

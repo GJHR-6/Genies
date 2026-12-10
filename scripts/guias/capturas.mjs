@@ -224,7 +224,10 @@ async function pasosCuadros(g, p, admin) {
   await p.waitForTimeout(600);
   await g.paso(p, "Pestaña Todo: Deco y Sin deco de Principal", "Lo que hay en Principal. Se toca para escribirlo; se guarda en el inventario de Principal de ese día.", p.getByRole("button", { name: /^Deco de VAINILLA 6X2/ }));
   await g.paso(p, "Revisá el SALDO", "SALDO = lo que hay en Principal + CM − lo que se manda. En rojo, falta producto: hay que hornear o mandar menos.", p.locator("th", { hasText: /^Saldo$/ }).first());
-  await g.paso(p, "Imprimí", "El botón imprime lo que elegiste arriba. Al imprimir salen todas las columnas.", p.getByRole("button", { name: /^Imprimir/ }));
+  await p.getByRole("button", { name: /^Imprimir/ }).first().click();
+  await p.waitForTimeout(500);
+  await g.paso(p, "Imprimí", "El botón de imprimir abre las opciones: qué columnas del cuadro completo (Despacho, Producción o Todo), papel (carta u oficio), tamaño de la letra y orientación. Tocá «Imprimir» y, en la ventana del navegador, dejá la escala en «Predeterminada».", p.getByRole("dialog", { name: "Opciones de impresión" }));
+  await p.keyboard.press("Escape");
   await ir(p, `/cuadros?ver=areas&fecha=${DIA_CUADRO}`);
   await g.paso(p, "Hoja de cada pastelera", "El cuadro de cada área con lo que hay que hornear (o decorar) en cada batida. Al imprimir sale solo el día elegido.", p.locator("main article").first().locator("h2").first().locator("xpath=.."));
   await ir(p, `/cuadros/despacho?fecha=${DIA_CUADRO}`);
