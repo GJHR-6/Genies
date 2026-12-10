@@ -1,6 +1,23 @@
 # Preguntas para la dueña
 
-Lista de dudas pendientes al repasar el sistema (actualizada el 12 de noviembre de 2026). Al lado de cada una: cómo quedó mientras tanto en la app.
+Lista de dudas pendientes al repasar el sistema (actualizada el 10 de diciembre de 2026). Al lado de cada una: cómo quedó mientras tanto en la app.
+
+## Mensaje del 10 de diciembre (para preguntar en persona)
+
+1. **Red velvet, 3 leches y croissant: decoración.** Hoy no están marcados como «lleva decoración». Por eso lo que se produce no pasa solo a DEC, y en el croissant la decoración no se resta del RESTANTE. ¿Se marcan los tres (RED VELVET (6), 3 LECHES GRANDE y PEQUEÑO, CROISSANT)?
+   *Mientras tanto:* sin cambios; DEC se escribe a mano.
+2. **Otros que ya decora a mano.** En el cuadro escribe DEC en ENCANELADOS, CHOCOCREMA 8, SELVA NEGRA 8, ECLIPSE 8 y COOKIES 6 y 8, que tampoco están marcados. ¿También se marcan como «lleva decoración» (con sus tamaños 6 y 8)?
+   *Mientras tanto:* sin cambios.
+3. **¿Quién los decora?** Si se marcan, ¿salen en la hoja de Jenny («PARA DECORAR», como el terciopelo y los cheesecakes) o en la hoja general de Decoración (hoy dice «Por definir»)? ¿Alguno lo decora otra persona?
+4. **Misma masa: chococrema, selva negra y chocolate alemán.** Se pueden juntar en una sección (por ejemplo «FRIO CHOCOLATE», como en el Excel) con su fila «Total … sin porciones» y libras por batida, igual que vainilla y chocolate.
+   - ¿Qué nombre lleva la sección?
+   - ¿Entra también CHOCOALMENDRA? En el Excel está en FRIO CHOCOLATE, pero chocolate alemán está en FRIO VAINILLA.
+   - ¿Cuántas libras de masa lleva cada tamaño? ¿Igual que vainilla (6 = 1 lb, 8 = 1.75 lb)?
+   *Mientras tanto:* siguen en REPOSTERIA FRIA, sin libras.
+5. **Restante de los quequitos con lustre.** El 9 dic el cuadro mostró VAINILLA CON LUSTRE con sin deco 18, lustrado (DEC) 10 y RESTANTE 8, en gris (automático). ¿Dónde esperaba ver el restante? ¿Se le hace difícil ver el gris, lo buscaba en la hoja impresa, o quiere que pase solo al Sin deco del día siguiente?
+   *Mientras tanto:* sin cambios (se calcula bien: sin deco + PROD − DEC).
+6. **Hojas de cada pastelera.** Dijo que tiene observaciones: ¿cuáles? (tamaño de letra, columnas, qué falta o sobra).
+7. **Prueba de impresión.** Ya se puede elegir columnas (Despacho, Producción o Todo), papel carta u oficio, tamaño de letra y orientación. Conviene probar con ella en su impresora (no a la hora del inventario) y que la escala quede en «Predeterminada».
 
 ## Productos y áreas (quién hace qué)
 
