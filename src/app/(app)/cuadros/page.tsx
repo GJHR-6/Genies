@@ -22,6 +22,7 @@ import { MAX_BATIDAS, batidasDelCuadro } from "@/lib/batidas";
 import type { DatosBatidas } from "./hoja-cuadro";
 import { CuadroCompleto, cargarDatosBatidas } from "./cuadro-completo";
 import { esPorcion } from "@/lib/porciones";
+import { agruparChocolateFrio, sumarVainillaFrio } from "@/lib/chocolate-frio";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,10 @@ type Cuadro = {
     batidas: readonly number[];
     /** Sección propia (si no, la del producto): «PARA DECORAR». */
     seccion?: string;
+    /** Mínimo ya calculado (filas agrupadas, como «CHOCOLATE FRÍO 6»). */
+    minimo?: number | null;
+    /** Fila de suma (como «Total vainilla frío 6»). */
+    total?: boolean;
   }[];
 };
 
@@ -190,9 +195,19 @@ export default async function CuadrosPage({
     titulo: a.nombre,
     encargadas: a.encargadas,
     filas: [
-      ...filasDe(
-        ordenExcel.filter((p) => p.area_id === a.id),
-        efectivas.prod
+      // Chocolate frío (chocoalemán, chococrema, selva negra, chocoalmendra)
+      // junto por tamaño: misma masa (10 dic).
+      // Vainilla frío (cookies, durazno chantilly): cada uno en su fila y
+      // su total por tamaño debajo.
+      ...sumarVainillaFrio(
+        agruparChocolateFrio(
+          filasDe(
+            ordenExcel.filter((p) => p.area_id === a.id),
+            efectivas.prod
+          ),
+          minimoDe
+        ),
+        minimoDe
       ),
       ...filasDe(
         ordenExcel.filter((p) => p.lleva_decoracion && p.area_decoracion_id === a.id),
@@ -358,7 +373,8 @@ export default async function CuadrosPage({
         const porDia = esDecoracion ? numBatidas + 1 : numBatidas;
         const sumaBatidas = (filas: Cuadro["filas"]) =>
           Array.from({ length: MAX_BATIDAS }, (_, i) =>
-            filas.reduce((t, f) => t + (f.batidas[i] ?? 0), 0)
+            // Las filas de suma (Total vainilla frío) no se cuentan dos veces.
+            filas.reduce((t, f) => t + (f.total ? 0 : (f.batidas[i] ?? 0)), 0)
           );
         // Lo que va hoy en las casillas del día.
         const deHoy = (batidas: readonly number[]): React.ReactNode[] =>
@@ -450,10 +466,10 @@ export default async function CuadrosPage({
                       {seccion.nombre}
                     </td>
                   </tr>
-                  {seccion.filas.map(({ producto: p, batidas }) => (
-                    <tr key={p.id}>
+                  {seccion.filas.map(({ producto: p, batidas, minimo, total }) => (
+                    <tr key={p.id} className={total ? "bg-muted/60 font-semibold print:bg-black/10" : undefined}>
                       <td className={`${borde} px-1 text-right tabular-nums`}>
-                        {minimoDe(p.id) || 0}
+                        {(minimo !== undefined ? minimo : minimoDe(p.id)) || 0}
                       </td>
                       <td className={`${borde} px-2 font-medium`}>
                         {p.nombre}
