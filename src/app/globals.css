@@ -118,6 +118,11 @@
   html[data-imprimir="produccion"] .col-todo {
     display: none !important;
   }
+  /* «Todo» en vertical: sin las columnas de cada tienda ni su CM, para que
+     entre lo demás (TOTAL A ENVIAR, SALDO y producción). 10 dic. */
+  html[data-imprimir="todo"][data-orientacion="vertical"] .col-tienda {
+    display: none !important;
+  }
   /* Tamaño de la letra del cuadro completo (elegido en «Imprimir…»;
      sin elegir = mediana). Con «Todo» un poco menos: tiene más columnas. */
   .tabla-cuadro {
