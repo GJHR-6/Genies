@@ -66,12 +66,22 @@ const NUM_TOTAL_ENVIAR = "celda-total-enviar text-xs font-semibold";
  * suave. El ancho no lo achica la vista compacta de «Todo».
  */
 const COL_LIBRAS =
-  "min-w-[3.25rem] border-l border-dashed border-l-primary/25 bg-muted/50 print:min-w-0 print:border-l-black/40 print:bg-transparent";
+  "col-sin-vertical min-w-[3.25rem] border-l border-dashed border-l-primary/25 bg-muted/50 print:min-w-0 print:border-l-black/40 print:bg-transparent";
+/*
+ * Al imprimir «Todo» en vertical (10 dic) tampoco salen TOTAL A ENVIAR,
+ * SALDO, RESTANTE, SUGERIDO ni las libras (además de las tiendas).
+ */
+const SIN_VERTICAL = "col-sin-vertical";
+/** Columna final para marcar con un check al confirmar (solo al imprimir). */
+const COL_CHECK = "hidden w-8 border-l text-center print:table-cell print:border-l-black";
+function CasillaCheck() {
+  return <span aria-hidden className="inline-block size-3.5 border border-black align-middle" />;
+}
 const SEP_LIBRAS = "border-l-2 border-solid border-l-primary/35 print:border-l-black";
 /** «Total a enviar», en el rosado de la marca (antes amarillo). */
 // Casilla angosta (10 dic): más chica que la del SALDO de al lado.
 const COL_TOTAL_ENVIAR =
-  "w-12 max-w-12 border-l-2 border-l-primary/35 bg-secondary !px-1 print:border-l-black print:bg-transparent";
+  "col-sin-vertical w-12 max-w-12 border-l-2 border-l-primary/35 bg-secondary !px-1 print:border-l-black print:bg-transparent";
 
 /** Lo que Principal anotó hoy, para DECO / SIN DECO / INV/TOTAL y CM. */
 export type DatosPrincipal = {
@@ -527,7 +537,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
    * debajo de «Total MIXTO». Se rearma en cada render.
    */
   const masaChocoMixto: { p: ProductoSugerido; fila: FilaHojaCompleta; total: number }[] = [];
-  const columnas = 4 + tiendas.length * 2 + 5 + 1 + numBatidas;
+  // + 1: la columna del check (solo al imprimir).
+  const columnas = 4 + tiendas.length * 2 + 5 + 1 + numBatidas + 1;
   /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
   const escritoBatida = new Map(
     ajustesBatida.map((a) => [claveBatida(a.producto_id, a.tipo, a.tanda), a.cantidad])
@@ -710,13 +721,13 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                 <span className="block font-normal normal-case">por batida</span>
               </th>
               <th
-                className={cn("border-l px-2 py-2 text-right font-semibold", col("produccion"))}
+                className={cn("border-l px-2 py-2 text-right font-semibold", SIN_VERTICAL, col("produccion"))}
                 title="Sobrantes. Se anota a mano (la fórmula está pendiente)"
               >
                 Restante
               </th>
               <th
-                className={cn("border-l px-2 py-2 text-right font-semibold", col("produccion"))}
+                className={cn("border-l px-2 py-2 text-right font-semibold", SIN_VERTICAL, col("produccion"))}
                 title="Lo que hay que tener listo: lo que se manda a las tiendas + lo que le falta a Principal. Solo de referencia: no cambia la producción."
               >
                 Sugerido
@@ -731,6 +742,9 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                   <span className="block font-normal normal-case">lb</span>
                 </th>
               ))}
+              <th className={cn(COL_CHECK, "py-2 font-semibold")} title="Para marcar al confirmar">
+                ✓
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -926,16 +940,19 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                             valor={restanteDe(p.id).valor}
                             automatico={restanteDe(p.id).automatico}
                             etiqueta={`Restante de ${nombre}`}
-                            className={cn("border-l", col("produccion"))}
+                            className={cn("border-l", SIN_VERTICAL, col("produccion"))}
                             {...edicionProps}
                           />
                         ) : (
-                          <Numero valor={null} className={cn("border-l", col("produccion"))} />
+                          <Numero valor={null} className={cn("border-l", SIN_VERTICAL, col("produccion"))} />
                         )}
-                        <td className={cn("border-l px-2 py-1.5 text-right font-semibold tabular-nums", col("produccion"))}>
+                        <td className={cn("border-l px-2 py-1.5 text-right font-semibold tabular-nums", SIN_VERTICAL, col("produccion"))}>
                           {total || CERO}
                         </td>
                         <CeldasLibras libras={librasDe(p.id)} numBatidas={numBatidas} className={col("produccion")} />
+                        <td className={cn(COL_CHECK, "py-1.5")}>
+                          <CasillaCheck />
+                        </td>
                       </tr>
                     );
                   })}
@@ -1032,9 +1049,10 @@ function FilaTotalSeccion({
       </td>
       <Texto valor={tandasVisibles(dec, numBatidas)} className={cn("border-l", col("produccion"))} />
       <Texto valor={tandasVisibles(prod, numBatidas)} className={cn("border-l", col("produccion"))} />
-      <Numero valor={restante || null} className={cn("border-l font-bold", col("produccion"))} />
-      <td className={cn("border-l px-2 py-1.5 text-right tabular-nums", col("produccion"))}>{total || ""}</td>
+      <Numero valor={restante || null} className={cn("border-l font-bold", SIN_VERTICAL, col("produccion"))} />
+      <td className={cn("border-l px-2 py-1.5 text-right tabular-nums", SIN_VERTICAL, col("produccion"))}>{total || ""}</td>
       <CeldasLibras libras={libras} total numBatidas={numBatidas} className={col("produccion")} />
+      <td className={COL_CHECK} />
     </tr>
   );
 }
@@ -1364,7 +1382,7 @@ function CampoNumero({
  * borde grueso a los lados, fondo del color de la marca y número grande.
  */
 const COL_SALDO =
-  "min-w-16 border-x-2 border-primary print:border-black [print-color-adjust:exact]";
+  "col-sin-vertical min-w-16 border-x-2 border-primary print:border-black [print-color-adjust:exact]";
 const SALDO_BIEN = "bg-primary/15 text-exito print:bg-black/10 print:text-black";
 const SALDO_FALTA =
   "bg-destructive/20 text-destructive print:bg-black/10 print:text-black";

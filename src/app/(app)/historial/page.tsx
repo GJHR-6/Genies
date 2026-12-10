@@ -200,6 +200,8 @@ export default async function HistorialPage({
                     <th className="px-3 py-2 font-semibold">Saldo final</th>
                   </>
                 )}
+                {/* Check al confirmar (10 dic): solo al imprimir. */}
+                <th className="hidden w-8 px-2 py-2 text-center font-semibold print:table-cell">✓</th>
               </tr>
             </thead>
             <tbody>
@@ -242,6 +244,9 @@ export default async function HistorialPage({
                         <td className="px-3 py-1.5">{m.saldo_final ?? "—"}</td>
                       </>
                     )}
+                    <td className="hidden px-2 py-1.5 text-center print:table-cell">
+                      <span aria-hidden className="inline-block size-3.5 border border-black align-middle" />
+                    </td>
                   </tr>
                 );
               })}
