@@ -25,6 +25,7 @@ import {
   type AjusteBatida,
 } from "@/lib/batidas";
 import { cn } from "@/lib/utils";
+import { esPorcion } from "@/lib/porciones";
 
 /**
  * Lo que se ve en lugar de "nada": 0, nunca una casilla vacía (16 nov). La
@@ -476,6 +477,12 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const edicionProps = { edicion, setEdicion, confirmar };
   // Orden de las filas, para que Enter baje al producto de abajo en Todo.
   const ordenFilas = grupos.flatMap(([, lista]) => lista.map((p) => p.id));
+  /**
+   * Filas que van al total de masa CHOCOLATE + MIXTO (10 dic, pedido de la
+   * dueña): se juntan al pasar por esas dos secciones y el total sale
+   * debajo de «Total MIXTO». Se rearma en cada render.
+   */
+  const masaChocoMixto: { p: ProductoSugerido; fila: FilaHojaCompleta; total: number }[] = [];
   const columnas = 4 + tiendas.length * 2 + 5 + 1 + numBatidas;
   /** Lo escrito a mano en cada casilla de DEC / PROD (clave de `claveBatida`). */
   const escritoBatida = new Map(
@@ -715,6 +722,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
               const paraTotal = SECCIONES_CON_TOTAL.includes(categoria.toUpperCase())
                 ? conTotal.filter((f) => cuentaEnTotalSeccion(f.p))
                 : [];
+              const cat = categoria.toUpperCase();
+              if (cat === "CHOCOLATE" || cat === "MIXTO") masaChocoMixto.push(...paraTotal);
               return (
                 <Fragment key={categoria}>
                   <tr className={cn("border-y-2 border-yellow-500 print:border-black/60", FILA_SECCION)}>
@@ -727,7 +736,15 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                     const nombre = `${p.nombre}${p.tamano ? ` ${p.tamano}` : ""}`;
                     const editablePrincipal = principal.id !== null;
                     return (
-                      <tr key={p.id} className="border-b last:border-b-0 hover:bg-muted/20 print:border-black/40">
+                      <tr
+                        key={p.id}
+                        className={cn(
+                          "border-b last:border-b-0 hover:bg-muted/20 print:border-black/40",
+                          // Porciones (10 dic): color llamativo solo cuando hay
+                          // que tener porciones listas; si no, sin color.
+                          esPorcion(p) && total > 0 && "fila-porcion"
+                        )}
+                      >
                         <td className="sticky left-0 z-[1] shadow-[1px_0_0_var(--border)] bg-background px-3 py-1.5 font-medium print:static">
                           {p.nombre}
                           {p.tamano ? ` · ${p.tamano}` : ""}
@@ -874,6 +891,19 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                       prod={sumarTandas(paraTotal.map((f) => efectivas.prod.get(f.p.id)))}
                       restante={paraTotal.reduce((t, f) => t + restanteDe(f.p.id).valor, 0)}
                       libras={sumarTandas(paraTotal.map((f) => librasDe(f.p.id)))}
+                      numBatidas={numBatidas}
+                      col={col}
+                    />
+                  )}
+                  {cat === "MIXTO" && masaChocoMixto.length > 0 && (
+                    <FilaTotalSeccion
+                      categoria="CHOCOLATE + MIXTO"
+                      fila={sumarFilas(masaChocoMixto.map((f) => f.fila))}
+                      total={masaChocoMixto.reduce((t, f) => t + f.total, 0)}
+                      dec={sumarTandas(masaChocoMixto.map((f) => efectivas.dec.get(f.p.id)))}
+                      prod={sumarTandas(masaChocoMixto.map((f) => efectivas.prod.get(f.p.id)))}
+                      restante={masaChocoMixto.reduce((t, f) => t + restanteDe(f.p.id).valor, 0)}
+                      libras={sumarTandas(masaChocoMixto.map((f) => librasDe(f.p.id)))}
                       numBatidas={numBatidas}
                       col={col}
                     />
