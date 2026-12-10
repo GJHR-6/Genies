@@ -9,7 +9,7 @@ Lista de dudas pendientes al repasar el sistema (actualizada el 10 de diciembre 
 2. **Otros que ya decora a mano.** En el cuadro escribe DEC en ENCANELADOS, CHOCOCREMA 8, SELVA NEGRA 8, ECLIPSE 8 y COOKIES 6 y 8, que tampoco están marcados. ¿También se marcan como «lleva decoración» (con sus tamaños 6 y 8)?
    *Mientras tanto:* sin cambios. Mientras no estén marcados, su RESTANTE da de menos porque no cuenta lo producido. Ejemplos del 8 dic: ENCANELADOS (45 sin deco + 18 PROD − 36 DEC) debería dar 27 y da 9; COOKIES 6 (5 + 4 − 2) debería dar 7 y da 3.
 3. **¿Quién los decora?** Si se marcan, ¿salen en la hoja de Jenny («PARA DECORAR», como el terciopelo y los cheesecakes) o en la hoja general de Decoración (hoy dice «Por definir»)? ¿Alguno lo decora otra persona?
-3b. **Repostería fría ahora con Kenia (10 dic).** Kenia hace 3 leches, chocoalemán, chococrema, selva negra, chocoalmendra, eclipse, cookies y durazno chantilly (antes estaban con Jenny). ¿Quién los decora? ¿Jenny, como el terciopelo, o la misma Kenia?
+3b. **Repostería fría ahora con Kenia (10 dic).** Kenia hace toda la repostería fría: 3 leches, chocoalemán, chococrema, selva negra, chocoalmendra, eclipse, cookies y durazno chantilly (antes con Jenny), y profiteroles, relámpagos, flanes y chocoflan (antes con Heidy). ¿Quién los decora? ¿Jenny, como el terciopelo, o la misma Kenia?
    *Mientras tanto:* en la hoja de Kenia, sin decoración marcada.
 4. **Misma masa: chococrema, selva negra y chocolate alemán.** Se pueden juntar en una sección (por ejemplo «FRIO CHOCOLATE», como en el Excel) con su fila «Total … sin porciones» y libras por batida, igual que vainilla y chocolate.
    - ¿Qué nombre lleva la sección?
