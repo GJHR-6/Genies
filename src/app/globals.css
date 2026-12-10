@@ -188,3 +188,16 @@
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
+
+/*
+ * Cuadro completo (10 dic, pedido de la dueña): todos los valores centrados,
+ * en pantalla y al imprimir. La columna Producto sigue a la izquierda.
+ */
+.tabla-cuadro th:not(:first-child),
+.tabla-cuadro td:not(:first-child),
+.tabla-cuadro td:not(:first-child) :is(button, input, span, label) {
+  text-align: center !important;
+}
+.tabla-cuadro td:not(:first-child) :is(div.flex, label) {
+  justify-content: center;
+}
