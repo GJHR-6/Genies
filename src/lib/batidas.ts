@@ -149,6 +149,12 @@ export function batidasDelCuadro(params: {
   prodAutomatico: ReadonlyMap<number, readonly number[]>;
   sinDecorar: Readonly<Record<number, number>>;
   ajustes: readonly AjusteBatida[];
+  /**
+   * Productos en los que la dueña eligió que la última producción NO se
+   * decore (10 dic): lo de su última batida con PROD no pasa a DEC y queda
+   * en RESTANTE.
+   */
+  noDecorarUltima?: ReadonlySet<number>;
 }): {
   dec: Map<number, number[]>;
   prod: Map<number, number[]>;
@@ -166,9 +172,20 @@ export function batidasDelCuadro(params: {
     // Lo de cada batida de PROD se decora en la batida siguiente (1 dic:
     // si se agrega PROD en la batida 2, se decora en la 3, no se suma a la
     // DEC 2). Lo de la última batida posible se decora en esa misma.
-    const decBase = [Math.max(params.sinDecorar[p.id] ?? 0, 0), ...Array(MAX_BATIDAS - 1).fill(0)];
+    // DEC automático solo en los que llevan decoración (10 dic: los demás,
+    // como pie de pollo o miga/choco, no se decoran; si alguien escribe un
+    // DEC a mano, igual manda).
+    const decBase = [
+      p.lleva_decoracion ? Math.max(params.sinDecorar[p.id] ?? 0, 0) : 0,
+      ...Array(MAX_BATIDAS - 1).fill(0),
+    ];
     if (p.lleva_decoracion) {
+      // Última batida con algo producido (si la dueña eligió no decorarla).
+      const ultima = params.noDecorarUltima?.has(p.id)
+        ? prodFila.reduce((u, c, i) => (c > 0 ? i : u), -1)
+        : -1;
       prodFila.forEach((c, i) => {
+        if (i === ultima) return;
         decBase[Math.min(i + 1, MAX_BATIDAS - 1)] += c;
       });
     }
@@ -192,9 +209,10 @@ export function restanteAutomatico(params: {
   prod: readonly number[];
   llevaDecoracion: boolean;
 }): number {
+  // Lo que no lleva decoración no tiene restante (10 dic).
+  if (!params.llevaDecoracion) return 0;
   const suma = (l: readonly number[]) => l.reduce((t, c) => t + c, 0);
-  const producido = params.llevaDecoracion ? suma(params.prod) : 0;
-  return Math.max(params.sinDecorar + producido - suma(params.dec), 0);
+  return Math.max(params.sinDecorar + suma(params.prod) - suma(params.dec), 0);
 }
 
 /**

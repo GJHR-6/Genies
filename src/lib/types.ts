@@ -261,6 +261,7 @@ export type Database = {
           cambio_anterior: Json | null
           pedido: number
           restante: number | null
+          no_decorar_ultima: boolean
           producto_id: number
           saldo_final: number | null
           saldo_inicial: number
@@ -284,6 +285,7 @@ export type Database = {
           cambio_anterior?: Json | null
           pedido?: number
           restante?: number | null
+          no_decorar_ultima?: boolean
           producto_id: number
           saldo_final?: number | null
           saldo_inicial?: number
@@ -307,6 +309,7 @@ export type Database = {
           cambio_anterior?: Json | null
           pedido?: number
           restante?: number | null
+          no_decorar_ultima?: boolean
           producto_id?: number
           saldo_final?: number | null
           saldo_inicial?: number

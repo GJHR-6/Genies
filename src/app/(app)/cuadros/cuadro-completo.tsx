@@ -73,6 +73,7 @@ export function CuadroCompleto({
           sinDecorar: dia.sinDecorar,
           decorado: dia.decorado,
           restante: dia.restante,
+          noDecorarUltima: dia.noDecorarUltima,
           saldo: dia.saldoPrincipal,
           cambios: dia.cambios,
         }}

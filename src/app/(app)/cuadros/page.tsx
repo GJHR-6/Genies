@@ -154,6 +154,7 @@ export default async function CuadrosPage({
     ),
     sinDecorar: dia.sinDecorar,
     ajustes: batidas.ajustes,
+    noDecorarUltima: new Set(dia.noDecorarUltima),
   });
   const suma = (fila: readonly number[] | undefined) =>
     (fila ?? []).reduce((t, c) => t + c, 0);

@@ -107,10 +107,24 @@ describe("batidasDelCuadro", () => {
     [2, [8, 0, 0, 0]],
   ]);
 
-  it("DEC 1 = sin decorar; cada PROD se decora en la batida siguiente (si lleva decoración)", () => {
+  it("«Decorar la última» desmarcada: lo de la última batida con PROD no pasa a DEC", () => {
+    const r = batidasDelCuadro({
+      productos,
+      prodAutomatico,
+      sinDecorar: { 1: 7 },
+      ajustes: [],
+      noDecorarUltima: new Set([1]),
+    });
+    // PROD 20*5: el 20 se decora en la 2; el 5 (última) ya no va a la 3.
+    expect(r.dec.get(1)?.slice(0, 4)).toEqual([7, 20, 0, 0]);
+    expect(restanteAutomatico({ sinDecorar: 7, dec: r.dec.get(1)!, prod: r.prod.get(1)!, llevaDecoracion: true })).toBe(5);
+  });
+
+  it("DEC 1 = sin decorar; cada PROD se decora en la batida siguiente (solo si lleva decoración)", () => {
     const r = batidasDelCuadro({ productos, prodAutomatico, sinDecorar: { 1: 7, 2: 3 }, ajustes: [] });
     expect(r.dec.get(1)).toEqual([7, 20, 5, 0, 0, 0, 0, 0, 0, 0]);
-    expect(r.dec.get(2)).toEqual([3, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    // El que no lleva decoración no tiene DEC automático (10 dic).
+    expect(r.dec.get(2)).toBeUndefined();
     expect(r.prod.get(1)).toEqual([20, 5, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
