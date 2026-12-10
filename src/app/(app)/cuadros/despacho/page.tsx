@@ -11,7 +11,7 @@ import { ChipColorDia } from "@/components/color-dia";
 import { Aviso } from "@/components/encabezado-seccion";
 import { ordenarProductos } from "@/lib/orden-productos";
 import { aMandar } from "@/lib/hoja-completa";
-import { BotonImprimir } from "../boton-imprimir";
+import { OpcionesImpresion } from "../opciones-impresion";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +156,7 @@ function Encabezado({ fecha, hoy }: { fecha: string; hoy: string }) {
           >
             ← Hoy
           </Link>
-          <BotonImprimir texto="Imprimir hojas de tiendas" />
+          <OpcionesImpresion texto="Imprimir hojas de tiendas" conCuadroCompleto={false} />
         </div>
       </div>
       <ElegirDia fecha={fecha} hoy={hoy} ruta="/cuadros/despacho" />

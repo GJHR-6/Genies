@@ -90,15 +90,77 @@
   }
 }
 
-/* Cuadros de producción: formato carta (P7) */
+/*
+ * Impresión (10 dic 2026, la dueña: «16 hojas y la letra bien pequeña»).
+ * El papel lo elige «Imprimir…» (carta u oficio; `opciones-impresion.tsx`
+ * agrega sus propias reglas @page). El cuadro completo va en horizontal
+ * (página «cuadro») y solo con las columnas elegidas; las hojas de
+ * pastelera y de tienda, en vertical.
+ */
 @media print {
   @page {
     size: letter;
-    margin: 12mm;
-  }
-  /* Cuadros por área: la semana (lunes a sábado) no cabe en vertical. */
-  @page horizontal {
-    size: letter landscape;
     margin: 10mm;
+  }
+  @page cuadro {
+    size: letter landscape;
+    margin: 8mm;
+  }
+  .hoja-cuadro {
+    page: cuadro;
+  }
+  html[data-imprimir="despacho"] .col-produccion,
+  html[data-imprimir="despacho"] .col-todo,
+  html[data-imprimir="produccion"] .col-despacho,
+  html[data-imprimir="produccion"] .col-todo {
+    display: none !important;
+  }
+  /* Tamaño de la letra del cuadro completo (elegido en «Imprimir…»;
+     sin elegir = mediana). Con «Todo» un poco menos: tiene más columnas. */
+  .tabla-cuadro {
+    font-size: 10pt !important;
+  }
+  html[data-letra="grande"] .tabla-cuadro {
+    font-size: 12pt !important;
+  }
+  html[data-letra="chica"] .tabla-cuadro {
+    font-size: 8pt !important;
+  }
+  html:not([data-imprimir="despacho"]):not([data-imprimir="produccion"]):not([data-papel="legal"]) .tabla-cuadro {
+    zoom: 0.85;
+  }
+  /* Hojas de pastelera y de tienda: se agrandan o achican enteras. */
+  html[data-letra="grande"] main article:not(.hoja-cuadro) {
+    zoom: 1.15;
+  }
+  html[data-letra="chica"] main article:not(.hoja-cuadro) {
+    zoom: 0.85;
+  }
+  .tabla-cuadro td,
+  .tabla-cuadro td * {
+    font-size: inherit !important;
+    line-height: 1.25 !important;
+  }
+  .tabla-cuadro th,
+  .tabla-cuadro th * {
+    font-size: 0.8em !important;
+    line-height: 1.15 !important;
+  }
+  .tabla-cuadro td,
+  .tabla-cuadro th {
+    padding: 2px 5px !important;
+  }
+  .tabla-cuadro td:first-child {
+    white-space: nowrap;
+  }
+  .tabla-cuadro td button {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  .tabla-cuadro tr {
+    break-inside: avoid;
+  }
+  .tabla-cuadro thead {
+    display: table-header-group;
   }
 }

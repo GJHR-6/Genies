@@ -17,7 +17,7 @@ import Link from "next/link";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { compararProductos } from "@/lib/orden-productos";
-import { BotonImprimir } from "./boton-imprimir";
+import { OpcionesImpresion } from "./opciones-impresion";
 import { MAX_BATIDAS, batidasDelCuadro } from "@/lib/batidas";
 import type { DatosBatidas } from "./hoja-cuadro";
 import { CuadroCompleto, cargarDatosBatidas } from "./cuadro-completo";
@@ -245,7 +245,8 @@ export default async function CuadrosPage({
             Hoja de cada tienda
           </Link>
         </Button>
-        <BotonImprimir
+        <OpcionesImpresion
+          conCuadroCompleto={ver !== "areas"}
           texto={
             ver === "completo"
               ? "Imprimir cuadro completo"

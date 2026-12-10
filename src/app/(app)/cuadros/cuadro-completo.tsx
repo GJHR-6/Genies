@@ -53,7 +53,7 @@ export function CuadroCompleto({
   const ordenExcel = [...dia.productos].sort(compararProductos);
   if (ordenExcel.length === 0) return null;
   return (
-    <article className="break-after-page rounded-lg border bg-card p-4 print:rounded-none print:border-0 print:p-0">
+    <article className="hoja-cuadro break-after-page rounded-lg border bg-card p-4 print:rounded-none print:border-0 print:p-0">
       <header className="mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black">
         <h2 className="text-lg font-bold">Cuadro completo (como el Excel)</h2>
         <div className="flex items-center gap-3">
