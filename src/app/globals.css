@@ -118,9 +118,11 @@
   html[data-imprimir="produccion"] .col-todo {
     display: none !important;
   }
-  /* «Todo» en vertical: sin las columnas de cada tienda ni su CM, para que
-     entre lo demás (TOTAL A ENVIAR, SALDO y producción). 10 dic. */
-  html[data-imprimir="todo"][data-orientacion="vertical"] .col-tienda {
+  /* «Todo» en vertical: sin las columnas de cada tienda ni su CM, ni TOTAL
+     A ENVIAR, SALDO, RESTANTE, SUGERIDO y libras (10 dic): queda Producto,
+     Deco, Sin deco, Inv/Total, DEC y PROD. */
+  html[data-imprimir="todo"][data-orientacion="vertical"] .col-tienda,
+  html[data-imprimir="todo"][data-orientacion="vertical"] .col-sin-vertical {
     display: none !important;
   }
   /* Tamaño de la letra del cuadro completo (elegido en «Imprimir…»;

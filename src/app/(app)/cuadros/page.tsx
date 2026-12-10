@@ -184,6 +184,8 @@ export default async function CuadrosPage({
   // Al imprimir, solo el día de hoy (26 nov: ahorrar papel); en pantalla,
   // toda la semana.
   const OTRO_DIA = "print:hidden";
+  // Columna final con un cuadrito para marcar al confirmar (10 dic): solo al imprimir.
+  const CHECK = "hidden w-8 text-center print:table-cell";
 
   // Lo que decora una pastelera (Catálogos → Productos → «¿Quién lo
   // decora?», 17 nov) sale al final de su hoja, en «Para decorar», con el
@@ -438,6 +440,8 @@ export default async function CuadrosPage({
                     {n === hoySemana && <span className="sr-only"> (hoy)</span>}
                   </th>
                 ))}
+                {/* Check al confirmar (10 dic): solo al imprimir. */}
+                <th rowSpan={2} className={`${borde} ${CHECK}`}>✓</th>
               </tr>
               <tr>
                 {DIAS_SEMANA.map(([n]) => (
@@ -462,7 +466,7 @@ export default async function CuadrosPage({
               {secciones.map((seccion) => (
                 <Fragment key={seccion.nombre}>
                   <tr className="bg-muted/50 print:bg-black/10">
-                    <td colSpan={2 + DIAS_SEMANA.length * porDia} className={`${borde} py-0.5 px-2 text-xs font-bold uppercase tracking-wide`}>
+                    <td colSpan={3 + DIAS_SEMANA.length * porDia} className={`${borde} py-0.5 px-2 text-xs font-bold uppercase tracking-wide`}>
                       {seccion.nombre}
                     </td>
                   </tr>
@@ -476,6 +480,9 @@ export default async function CuadrosPage({
                         {p.tamano ? ` · ${p.tamano}` : ""}
                       </td>
                       {celdasDias(deHoy(batidas), "text-base font-bold whitespace-nowrap")}
+                      <td className={`${borde} ${CHECK}`}>
+                        <span aria-hidden className="inline-block size-3.5 border border-black align-middle" />
+                      </td>
                     </tr>
                   ))}
                   {secciones.length > 1 && seccion.filas.length > 1 && (
@@ -488,6 +495,7 @@ export default async function CuadrosPage({
                         deHoy(sumaBatidas(seccion.filas)),
                         "font-semibold whitespace-nowrap"
                       )}
+                      <td className={`${borde} ${CHECK}`} />
                     </tr>
                   )}
                 </Fragment>
@@ -497,6 +505,7 @@ export default async function CuadrosPage({
                   <td className={`${borde} h-8`} />
                   <td className={borde} />
                   {celdasDias(null)}
+                  <td className={`${borde} ${CHECK}`} />
                 </tr>
               ))}
             </tbody>
@@ -508,6 +517,7 @@ export default async function CuadrosPage({
                   deHoy(sumaBatidas(cuadro.filas)),
                   "text-base whitespace-nowrap"
                 )}
+                <td className={`${borde} ${CHECK}`} />
               </tr>
             </tfoot>
           </table>
