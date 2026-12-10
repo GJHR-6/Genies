@@ -54,6 +54,10 @@ const SEP_TIENDA = "border-l-2 border-l-primary/35 print:border-l-black";
 const SEP_CM = "border-l border-dashed border-l-primary/25 print:border-l-black/40";
 const franjaTienda = (i: number) => (i % 2 === 1 ? "bg-secondary/45 print:bg-transparent" : "");
 const TEXTO_CM = "text-secondary-foreground";
+/** DECO, SIN DECO e INV/TOTAL más grandes y gruesos (10 dic, pedido de la dueña). */
+const NUM_PRINCIPAL = "celda-principal text-base font-extrabold";
+/** TOTAL A ENVIAR más chico, para no confundirlo con el SALDO de al lado. */
+const NUM_TOTAL_ENVIAR = "celda-total-enviar text-xs font-semibold";
 /*
  * Libras por batida (7 dic: quedaban pegadas): cada batida con ancho mínimo
  * y línea punteada entre ellas; el bloque empieza con línea gruesa y fondo
@@ -757,7 +761,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               // Sin nada anotado, los que no llevan decoración muestran su saldo.
                               valor={fila.deco ?? 0}
                               etiqueta={`Deco de ${nombre}`}
-                              className={cn("border-l", col())}
+                              className={cn("border-l", NUM_PRINCIPAL, col())}
                               {...edicionProps}
                             />
                             <CeldaPrincipal
@@ -765,7 +769,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                               producto={p.id}
                               valor={sinDecorar[p.id] ?? 0}
                               etiqueta={`Sin deco de ${nombre}`}
-                              className={col("produccion")}
+                              className={cn(NUM_PRINCIPAL, col("produccion"))}
                               {...edicionProps}
                             />
                           </>
@@ -773,13 +777,13 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                           <>
                             <Numero
                               valor={fila.deco}
-                              className={cn("border-l", col())}
+                              className={cn("border-l", NUM_PRINCIPAL, col())}
                               titulo="Saldo de Principal (sale de su inventario)"
                             />
                             <Numero valor={null} className={col("produccion")} />
                           </>
                         )}
-                        <Numero valor={fila.invTotal} className={cn("font-semibold", col())} />
+                        <Numero valor={fila.invTotal} className={cn(NUM_PRINCIPAL, col())} />
                         {tiendas.map((t, i) => (
                           <Fragment key={t.id}>
                             <CeldaEnviar
@@ -811,7 +815,8 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                         <td
                           className={cn(
                             COL_TOTAL_ENVIAR,
-                            "px-2 py-1.5 text-right font-bold tabular-nums",
+                            NUM_TOTAL_ENVIAR,
+                            "px-2 py-1.5 text-right tabular-nums",
                             col("despacho")
                           )}
                           title="Suma de lo que se manda a las tiendas (sin los cambios)"
@@ -950,9 +955,9 @@ function FilaTotalSeccion({
         Total {categoria}
         <span className="block text-xs font-normal text-muted-foreground">sin porciones</span>
       </td>
-      <Numero valor={fila.deco} className={cn("border-l font-bold", col())} />
-      <Numero valor={fila.sinDeco} className={cn("font-bold", col("produccion"))} />
-      <Numero valor={fila.invTotal} className={cn("font-bold", col())} />
+      <Numero valor={fila.deco} className={cn("border-l", NUM_PRINCIPAL, col())} />
+      <Numero valor={fila.sinDeco} className={cn(NUM_PRINCIPAL, col("produccion"))} />
+      <Numero valor={fila.invTotal} className={cn(NUM_PRINCIPAL, col())} />
       {fila.tiendas.map((t, i) => (
         <Fragment key={t.sucursalId}>
           <Numero valor={t.mandar} className={cn(SEP_TIENDA, franjaTienda(i), "font-bold", col("despacho"))} />
@@ -961,7 +966,7 @@ function FilaTotalSeccion({
       ))}
       <Numero
         valor={fila.tiendas.reduce((t, x) => t + (x.mandar ?? 0), 0)}
-        className={cn(COL_TOTAL_ENVIAR, "font-bold", col("despacho"))}
+        className={cn(COL_TOTAL_ENVIAR, NUM_TOTAL_ENVIAR, col("despacho"))}
       />
       <td
         className={cn(

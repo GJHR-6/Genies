@@ -156,6 +156,15 @@
   .tabla-cuadro td:first-child {
     white-space: nowrap;
   }
+  /* DECO, SIN DECO e INV/TOTAL más grandes; TOTAL A ENVIAR más chico (10 dic). */
+  .tabla-cuadro td.celda-principal {
+    font-size: 1.15em !important;
+    font-weight: 800 !important;
+  }
+  .tabla-cuadro td.celda-total-enviar {
+    font-size: 0.85em !important;
+    font-weight: 600 !important;
+  }
   .tabla-cuadro td button {
     min-height: 0 !important;
     padding: 0 !important;
