@@ -23,7 +23,7 @@ const QUE: { valor: QueImprimir; titulo: string; detalle: string }[] = [
   { valor: "despacho", titulo: "Despacho", detalle: "Lo que va a cada tienda, su CM y el total a enviar" },
   { valor: "produccion", titulo: "Producción", detalle: "Sin deco, DEC y PROD por batida, restante, sugerido y libras" },
   { valor: "empaque", titulo: "Empaque", detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (sin tiendas, saldo, restante, sugerido ni libras)" },
-  { valor: "todo", titulo: "Todo", detalle: "Todo el cuadro: tiendas, saldo, batidas, restante, sugerido y libras" },
+  { valor: "todo", titulo: "Cuadro completo", detalle: "Todo el cuadro: tiendas, saldo, batidas, restante, sugerido y libras" },
 ];
 const PAPEL: { valor: Papel; titulo: string; detalle: string }[] = [
   { valor: "carta", titulo: "Carta", detalle: "8½ × 11" },
