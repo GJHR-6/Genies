@@ -246,7 +246,7 @@ export default async function CuadrosPage({
   const hayBatidas = efectivas.prod.size > 0;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 print:block">
       <EncabezadoSeccion
         grupo={GRUPO_HOY}
         actual="cuadros"
@@ -400,7 +400,9 @@ export default async function CuadrosPage({
         return (
         <article
           key={cuadro.titulo}
-          className="break-after-page rounded-lg border bg-card p-4 print:rounded-none print:border-0 print:p-0"
+          // Al imprimir, varias hojas por página si caben (10 dic: ahorrar
+          // papel); una hoja no se corta salvo que no quepa en una página.
+          className="break-inside-avoid rounded-lg border bg-card p-4 print:mb-6 print:rounded-none print:border-0 print:p-0"
         >
           <header className="mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black">
             <h2 className="text-lg font-bold">
