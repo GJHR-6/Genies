@@ -1,5 +1,5 @@
 -- 10 dic 2026 (usuario): MIGA/CHOCO son dos productos y los hacen Melissa o
--- Johanna (Producción 2), ya no Audry (Producción 5).
+-- Johanna (Producción 2), ya no Carolina (Producción 4B).
 -- MIGA conserva el id 100 (historial y objetivos); CHOCO es nuevo (id 197),
 -- con la misma configuración y los mismos objetivos.
 do $$
