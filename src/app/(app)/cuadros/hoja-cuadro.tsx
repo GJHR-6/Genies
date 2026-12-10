@@ -78,6 +78,8 @@ export type DatosPrincipal = {
   decorado: Record<number, number>;
   /** RESTANTE escrito a mano; si no hay, se calcula (`restanteDe`). */
   restante: Record<number, number>;
+  /** Productos en los que la última producción no se decora. */
+  noDecorarUltima: number[];
   saldo: Record<number, number>;
   cambios: Record<string, number>;
 };
@@ -172,6 +174,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   const [decorado, setDecorado] = useState(principal.decorado);
   const [sinDecorar, setSinDecorar] = useState(principal.sinDecorar);
   const [restante, setRestante] = useState(principal.restante);
+  const [noDecorarUltima, setNoDecorarUltima] = useState(() => new Set(principal.noDecorarUltima));
   const [mandarOverride, setMandarOverride] = useState(ajustesProp);
   const [cambios, setCambios] = useState(principal.cambios);
   const [ajustesBatida, setAjustesBatida] = useState(batidas.ajustes);
@@ -224,6 +227,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
   useEffect(() => setDecorado(principal.decorado), [principal.decorado]);
   useEffect(() => setSinDecorar(principal.sinDecorar), [principal.sinDecorar]);
   useEffect(() => setRestante(principal.restante), [principal.restante]);
+  useEffect(() => setNoDecorarUltima(new Set(principal.noDecorarUltima)), [principal.noDecorarUltima]);
   useEffect(() => setMandarOverride(ajustesProp), [ajustesProp]);
   useEffect(() => setCambios(principal.cambios), [principal.cambios]);
   useEffect(() => setAjustesBatida(batidas.ajustes), [batidas.ajustes]);
@@ -239,8 +243,9 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
         ),
         sinDecorar,
         ajustes: ajustesBatida,
+        noDecorarUltima,
       }),
-    [productos, batidas.prodAutomatico, sinDecorar, ajustesBatida]
+    [productos, batidas.prodAutomatico, sinDecorar, ajustesBatida, noDecorarUltima]
   );
   /**
    * RESTANTE de cada producto: lo escrito a mano o, si no, lo que queda sin
@@ -289,6 +294,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       decorado?: number;
       sin_decorar?: number;
       restante?: number | null;
+      no_decorar_ultima?: boolean;
     }
   ) => {
     const updated_by = await usuario();
@@ -321,6 +327,36 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
     });
     if (errInserta) throw new Error(errInserta.message);
   };
+
+  /**
+   * «Decorar la última» (10 dic): desmarcada = lo de la última batida de
+   * PROD de ese producto no pasa a DEC (queda en RESTANTE). Se ve al
+   * instante y se guarda en la fila de Principal; si falla, vuelve atrás.
+   */
+  const cambiarUltima = useMutation({
+    mutationFn: async (c: { productoId: number; noDecorar: boolean }) => {
+      if (principal.id === null) throw new Error("Sin Principal");
+      await guardarFila(principal.id, c.productoId, { no_decorar_ultima: c.noDecorar });
+    },
+    onMutate: (c) => {
+      setNoDecorarUltima((prev) => {
+        const nuevo = new Set(prev);
+        if (c.noDecorar) nuevo.add(c.productoId);
+        else nuevo.delete(c.productoId);
+        return nuevo;
+      });
+    },
+    onError: (_e, c) => {
+      setErrorGuardado(true);
+      setNoDecorarUltima((prev) => {
+        const nuevo = new Set(prev);
+        if (c.noDecorar) nuevo.delete(c.productoId);
+        else nuevo.add(c.productoId);
+        return nuevo;
+      });
+    },
+    onSuccess: () => setErrorGuardado(false),
+  });
 
   const mutacion = useMutation({
     mutationFn: async (e: NonNullable<Edicion> & { numero: number | null }) => {
@@ -866,6 +902,18 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                             alGuardar={(tanda, cantidad) =>
                               guardarBatida.mutate({ productoId: p.id, tipo: clase, tanda, cantidad })
                             }
+                            ultima={
+                              clase === "produccion" &&
+                              editablePrincipal &&
+                              p.lleva_decoracion &&
+                              (efectivas.prod.get(p.id) ?? []).some((c) => c > 0)
+                                ? {
+                                    decorar: !noDecorarUltima.has(p.id),
+                                    alCambiar: (decorar) =>
+                                      cambiarUltima.mutate({ productoId: p.id, noDecorar: !decorar }),
+                                  }
+                                : undefined
+                            }
                             className={cn("border-l", col("produccion"))}
                           />
                         ))}
@@ -1024,6 +1072,7 @@ function CeldaBatidas({
   alBajar,
   etiqueta,
   alGuardar,
+  ultima,
   className,
 }: {
   productoId: number;
@@ -1041,6 +1090,8 @@ function CeldaBatidas({
   alBajar?: (tanda: number) => void;
   etiqueta: string;
   alGuardar: (tanda: number, cantidad: number | null) => void;
+  /** Solo en PROD de los que llevan decoración: «Decorar la última» (10 dic). */
+  ultima?: { decorar: boolean; alCambiar: (decorar: boolean) => void };
   className?: string;
 }) {
   // Pestaña Todo: al abrir la celda, el cursor va a la batida pedida (una
@@ -1063,6 +1114,7 @@ function CeldaBatidas({
         >
           {tandasVisibles(valores, numBatidas)}
         </button>
+        {ultima && <DecorarUltima {...ultima} etiqueta={etiqueta} />}
       </td>
     );
   }
@@ -1096,7 +1148,42 @@ function CeldaBatidas({
       <span className="hidden whitespace-nowrap tabular-nums print:inline">
         {tandasVisibles(valores, numBatidas)}
       </span>
+      {ultima && <DecorarUltima {...ultima} etiqueta={etiqueta} />}
     </td>
+  );
+}
+
+/**
+ * Casilla «Decorar la última» debajo de PROD (10 dic, pedido de la dueña):
+ * marcada (lo de siempre) = lo de la última batida se decora en la
+ * siguiente; desmarcada = queda sin decorar (RESTANTE). Al imprimir no sale.
+ */
+function DecorarUltima({
+  decorar,
+  alCambiar,
+  etiqueta,
+}: {
+  decorar: boolean;
+  alCambiar: (decorar: boolean) => void;
+  etiqueta: string;
+}) {
+  return (
+    <label
+      className={cn(
+        "mt-0.5 flex cursor-pointer items-center gap-1 whitespace-nowrap text-[10px] leading-tight print:hidden",
+        decorar ? "text-muted-foreground" : "font-semibold text-aviso"
+      )}
+      title="Desmarcala si lo de la última batida no se decora (queda en RESTANTE)"
+    >
+      <input
+        type="checkbox"
+        checked={decorar}
+        onChange={(e) => alCambiar(e.target.checked)}
+        className="size-3 accent-primary"
+        aria-label={`${etiqueta}: decorar la última producción`}
+      />
+      {decorar ? "Decorar la última" : "Última sin decorar"}
+    </label>
   );
 }
 

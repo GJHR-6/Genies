@@ -43,6 +43,8 @@ export type SugeridosDelDia = {
   decorado: Record<number, number>;
   /** RESTANTE (sobrantes) que se anotó a mano en el cuadro completo. */
   restante: Record<number, number>;
+  /** Productos en los que la última producción no se decora (fila de Principal). */
+  noDecorarUltima: number[];
   /** Cambios de hoy por tienda: clave `${productoId}-${sucursalId}`. */
   cambios: Record<string, number>;
   /** Pedido que anotó cada tienda hoy (misma clave; solo > 0). */
@@ -179,7 +181,7 @@ export async function cargarSugeridosDelDia(
       supabase
         .from("movimientos_diarios")
         .select(
-          "fecha, producto_id, saldo_inicial, ingreso, devolucion, saldo_final, decorado, sin_decorar, restante, sucursales!inner(es_principal)"
+          "fecha, producto_id, saldo_inicial, ingreso, devolucion, saldo_final, decorado, sin_decorar, restante, no_decorar_ultima, sucursales!inner(es_principal)"
         )
         .in("fecha", fechasPrincipal)
         .eq("sucursales.es_principal", true),
@@ -256,11 +258,13 @@ export async function cargarSugeridosDelDia(
   const sinDecorar: Record<number, number> = {};
   const decorado: Record<number, number> = {};
   const restante: Record<number, number> = {};
+  const noDecorarUltima: number[] = [];
   const saldoPrincipal: Record<number, number> = {};
   for (const m of principalRows) {
     if (m.sin_decorar > 0) sinDecorar[m.producto_id] = m.sin_decorar;
     if (m.decorado > 0) decorado[m.producto_id] = m.decorado;
     if (m.restante !== null) restante[m.producto_id] = m.restante;
+    if (m.no_decorar_ultima) noDecorarUltima.push(m.producto_id);
     saldoPrincipal[m.producto_id] =
       m.saldo_final ?? m.saldo_inicial + m.ingreso - m.devolucion;
   }
@@ -309,6 +313,7 @@ export async function cargarSugeridosDelDia(
     sinDecorar,
     decorado,
     restante,
+    noDecorarUltima,
     cambios,
     pedidos,
     mandarOverride,
