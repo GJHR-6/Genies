@@ -158,8 +158,13 @@
   .tabla-cuadro th {
     padding: 2px 5px !important;
   }
-  .tabla-cuadro td:first-child {
-    white-space: nowrap;
+  /* Nombres en dos líneas si hace falta, para que entren las casillas (10 dic). */
+  .tabla-cuadro td:first-child:not([colspan]),
+  .tabla-cuadro th:first-child {
+    white-space: normal !important;
+    width: 1.45in;
+    font-size: 0.85em !important;
+    line-height: 1.1 !important;
   }
   /* DECO, SIN DECO e INV/TOTAL más grandes; TOTAL A ENVIAR más chico (10 dic). */
   .tabla-cuadro td.celda-principal {
@@ -205,4 +210,17 @@
 }
 .tabla-cuadro td:not(:first-child) :is(div.flex, label) {
   justify-content: center;
+}
+
+/*
+ * Columna Producto del cuadro completo más angosta (10 dic): el nombre puede
+ * ir en dos líneas, con letra un poco más chica, para que las casillas de
+ * números tengan más lugar.
+ */
+.tabla-cuadro td:first-child:not([colspan]),
+.tabla-cuadro th:first-child {
+  width: 9rem;
+  white-space: normal;
+  font-size: 0.75rem;
+  line-height: 1.15;
 }
