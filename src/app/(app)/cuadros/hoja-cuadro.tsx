@@ -67,7 +67,9 @@ const COL_LIBRAS =
   "min-w-[3.25rem] border-l border-dashed border-l-primary/25 bg-muted/50 print:min-w-0 print:border-l-black/40 print:bg-transparent";
 const SEP_LIBRAS = "border-l-2 border-solid border-l-primary/35 print:border-l-black";
 /** «Total a enviar», en el rosado de la marca (antes amarillo). */
-const COL_TOTAL_ENVIAR = "border-l-2 border-l-primary/35 bg-secondary print:border-l-black print:bg-transparent";
+// Casilla angosta (10 dic): más chica que la del SALDO de al lado.
+const COL_TOTAL_ENVIAR =
+  "w-12 max-w-12 border-l-2 border-l-primary/35 bg-secondary !px-1 print:border-l-black print:bg-transparent";
 
 /** Lo que Principal anotó hoy, para DECO / SIN DECO / INV/TOTAL y CM. */
 export type DatosPrincipal = {
@@ -641,7 +643,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                 </Fragment>
               ))}
               <th
-                className={cn(COL_TOTAL_ENVIAR, "px-2 py-2 text-right font-bold text-secondary-foreground", col("despacho"))}
+                className={cn(COL_TOTAL_ENVIAR, "py-2 text-right text-[10px] font-bold leading-tight text-secondary-foreground", col("despacho"))}
                 title="Suma de lo que se manda a las tiendas (sin los cambios)"
               >
                 Total a enviar
@@ -1273,7 +1275,7 @@ function CampoNumero({
  * borde grueso a los lados, fondo del color de la marca y número grande.
  */
 const COL_SALDO =
-  "border-x-2 border-primary print:border-black [print-color-adjust:exact]";
+  "min-w-16 border-x-2 border-primary print:border-black [print-color-adjust:exact]";
 const SALDO_BIEN = "bg-primary/15 text-exito print:bg-black/10 print:text-black";
 const SALDO_FALTA =
   "bg-destructive/20 text-destructive print:bg-black/10 print:text-black";
