@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * orientación. Se marca en <html data-imprimir / data-letra> y se agregan
  * reglas @page; `globals.css` hace el resto solo al imprimir.
  */
-export type QueImprimir = "despacho" | "produccion" | "todo";
+export type QueImprimir = "despacho" | "produccion" | "empaque" | "todo";
 export type Papel = "carta" | "legal";
 export type Letra = "grande" | "mediana" | "chica";
 export type Orientacion = "horizontal" | "vertical";
@@ -22,7 +22,8 @@ type Eleccion = { que: QueImprimir; papel: Papel; letra: Letra; orientacion: Ori
 const QUE: { valor: QueImprimir; titulo: string; detalle: string }[] = [
   { valor: "despacho", titulo: "Despacho", detalle: "Lo que va a cada tienda, su CM y el total a enviar" },
   { valor: "produccion", titulo: "Producción", detalle: "Sin deco, DEC y PROD por batida, restante, sugerido y libras" },
-  { valor: "todo", titulo: "Todo", detalle: "Todas las columnas, como el Excel" },
+  { valor: "empaque", titulo: "Empaque", detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (sin tiendas, saldo, restante, sugerido ni libras)" },
+  { valor: "todo", titulo: "Todo", detalle: "Todo el cuadro: tiendas, saldo, batidas, restante, sugerido y libras" },
 ];
 const PAPEL: { valor: Papel; titulo: string; detalle: string }[] = [
   { valor: "carta", titulo: "Carta", detalle: "8½ × 11" },
@@ -35,7 +36,7 @@ const LETRA: { valor: Letra; titulo: string; detalle: string }[] = [
 ];
 const ORIENTACION: { valor: Orientacion; titulo: string; detalle: string }[] = [
   { valor: "horizontal", titulo: "Horizontal", detalle: "Entran más columnas" },
-  { valor: "vertical", titulo: "Vertical", detalle: "Entran más filas; con «Todo» no salen las tiendas" },
+  { valor: "vertical", titulo: "Vertical", detalle: "Entran más filas" },
 ];
 
 const CLAVE = "genies:impresion";
