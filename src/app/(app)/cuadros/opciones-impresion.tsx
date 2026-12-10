@@ -35,7 +35,7 @@ const LETRA: { valor: Letra; titulo: string; detalle: string }[] = [
 ];
 const ORIENTACION: { valor: Orientacion; titulo: string; detalle: string }[] = [
   { valor: "horizontal", titulo: "Horizontal", detalle: "Entran más columnas" },
-  { valor: "vertical", titulo: "Vertical", detalle: "Entran más filas" },
+  { valor: "vertical", titulo: "Vertical", detalle: "Entran más filas; con «Todo» no salen las tiendas" },
 ];
 
 const CLAVE = "genies:impresion";
@@ -106,6 +106,7 @@ export function OpcionesImpresion({
     raiz.dataset.imprimir = conCuadroCompleto ? eleccion.que : "todo";
     raiz.dataset.letra = eleccion.letra;
     raiz.dataset.papel = eleccion.papel;
+    raiz.dataset.orientacion = eleccion.orientacion;
     document.getElementById("genies-papel")?.remove();
     const estilo = document.createElement("style");
     estilo.id = "genies-papel";
@@ -115,6 +116,7 @@ export function OpcionesImpresion({
       delete raiz.dataset.imprimir;
       delete raiz.dataset.letra;
       delete raiz.dataset.papel;
+      delete raiz.dataset.orientacion;
       estilo.remove();
       window.removeEventListener("afterprint", limpiar);
     };

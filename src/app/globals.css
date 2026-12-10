@@ -118,6 +118,11 @@
   html[data-imprimir="produccion"] .col-todo {
     display: none !important;
   }
+  /* «Todo» en vertical: sin las columnas de cada tienda ni su CM, para que
+     entre lo demás (TOTAL A ENVIAR, SALDO y producción). 10 dic. */
+  html[data-imprimir="todo"][data-orientacion="vertical"] .col-tienda {
+    display: none !important;
+  }
   /* Tamaño de la letra del cuadro completo (elegido en «Imprimir…»;
      sin elegir = mediana). Con «Todo» un poco menos: tiene más columnas. */
   .tabla-cuadro {
@@ -153,8 +158,13 @@
   .tabla-cuadro th {
     padding: 2px 5px !important;
   }
-  .tabla-cuadro td:first-child {
-    white-space: nowrap;
+  /* Nombres en dos líneas si hace falta, para que entren las casillas (10 dic). */
+  .tabla-cuadro td:first-child:not([colspan]),
+  .tabla-cuadro th:first-child {
+    white-space: normal !important;
+    width: 1.45in;
+    font-size: 0.85em !important;
+    line-height: 1.1 !important;
   }
   /* DECO, SIN DECO e INV/TOTAL más grandes; TOTAL A ENVIAR más chico (10 dic). */
   .tabla-cuadro td.celda-principal {
@@ -187,4 +197,30 @@
   font-weight: 700;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
+}
+
+/*
+ * Cuadro completo (10 dic, pedido de la dueña): todos los valores centrados,
+ * en pantalla y al imprimir. La columna Producto sigue a la izquierda.
+ */
+.tabla-cuadro th:not(:first-child),
+.tabla-cuadro td:not(:first-child),
+.tabla-cuadro td:not(:first-child) :is(button, input, span, label) {
+  text-align: center !important;
+}
+.tabla-cuadro td:not(:first-child) :is(div.flex, label) {
+  justify-content: center;
+}
+
+/*
+ * Columna Producto del cuadro completo más angosta (10 dic): el nombre puede
+ * ir en dos líneas, con letra un poco más chica, para que las casillas de
+ * números tengan más lugar.
+ */
+.tabla-cuadro td:first-child:not([colspan]),
+.tabla-cuadro th:first-child {
+  width: 9rem;
+  white-space: normal;
+  font-size: 0.75rem;
+  line-height: 1.15;
 }

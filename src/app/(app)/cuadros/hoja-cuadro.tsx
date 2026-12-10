@@ -50,8 +50,10 @@ type Sucursal = { id: number; nombre: string };
  * una línea punteada. Lo que se manda va en negrita, el CM en el rosado
  * oscuro de la marca y el sugerido en una etiqueta chica aparte.
  */
-const SEP_TIENDA = "border-l-2 border-l-primary/35 print:border-l-black";
-const SEP_CM = "border-l border-dashed border-l-primary/25 print:border-l-black/40";
+// `col-tienda`: columnas de cada tienda y su CM; al imprimir «Todo» en
+// vertical se ocultan para que entre el resto del cuadro (10 dic).
+const SEP_TIENDA = "col-tienda border-l-2 border-l-primary/35 print:border-l-black";
+const SEP_CM = "col-tienda border-l border-dashed border-l-primary/25 print:border-l-black/40";
 const franjaTienda = (i: number) => (i % 2 === 1 ? "bg-secondary/45 print:bg-transparent" : "");
 const TEXTO_CM = "text-secondary-foreground";
 /** DECO, SIN DECO e INV/TOTAL más grandes y gruesos (10 dic, pedido de la dueña). */
