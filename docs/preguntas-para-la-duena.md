@@ -7,7 +7,7 @@ Lista de dudas pendientes al repasar el sistema (actualizada el 10 de diciembre 
 1. **Red velvet, 3 leches y croissant: decoración.** Hoy no están marcados como «lleva decoración». Por eso lo que se produce no pasa solo a DEC, y en el croissant la decoración no se resta del RESTANTE. ¿Se marcan los tres (RED VELVET (6), 3 LECHES GRANDE y PEQUEÑO, CROISSANT)?
    *Mientras tanto:* sin cambios; DEC se escribe a mano.
 2. **Otros que ya decora a mano.** En el cuadro escribe DEC en ENCANELADOS, CHOCOCREMA 8, SELVA NEGRA 8, ECLIPSE 8 y COOKIES 6 y 8, que tampoco están marcados. ¿También se marcan como «lleva decoración» (con sus tamaños 6 y 8)?
-   *Mientras tanto:* sin cambios.
+   *Mientras tanto:* sin cambios. Mientras no estén marcados, su RESTANTE da de menos porque no cuenta lo producido. Ejemplos del 8 dic: ENCANELADOS (45 sin deco + 18 PROD − 36 DEC) debería dar 27 y da 9; COOKIES 6 (5 + 4 − 2) debería dar 7 y da 3.
 3. **¿Quién los decora?** Si se marcan, ¿salen en la hoja de Jenny («PARA DECORAR», como el terciopelo y los cheesecakes) o en la hoja general de Decoración (hoy dice «Por definir»)? ¿Alguno lo decora otra persona?
 4. **Misma masa: chococrema, selva negra y chocolate alemán.** Se pueden juntar en una sección (por ejemplo «FRIO CHOCOLATE», como en el Excel) con su fila «Total … sin porciones» y libras por batida, igual que vainilla y chocolate.
    - ¿Qué nombre lleva la sección?
