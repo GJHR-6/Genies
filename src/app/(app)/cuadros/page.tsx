@@ -424,7 +424,7 @@ export default async function CuadrosPage({
             </div>
           </header>
           <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[900px] border-collapse text-sm print:min-w-0 print:text-xs">
+          <table className="w-full min-w-[900px] border-collapse text-sm print:w-auto print:min-w-0 print:text-xs">
             <thead>
               <tr>
                 <th rowSpan={2} className={`${borde} w-16 px-1 py-1 text-center font-semibold uppercase`}>
@@ -478,7 +478,7 @@ export default async function CuadrosPage({
                       <td className={`${borde} px-1 text-right tabular-nums`}>
                         {(minimo !== undefined ? minimo : minimoDe(p.id)) || 0}
                       </td>
-                      <td className={`${borde} px-2 font-medium`}>
+                      <td className={`${borde} px-2 font-medium print:whitespace-nowrap`}>
                         {p.nombre}
                         {p.tamano ? ` · ${p.tamano}` : ""}
                       </td>
