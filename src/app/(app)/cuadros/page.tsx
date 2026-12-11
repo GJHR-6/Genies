@@ -332,8 +332,9 @@ export default async function CuadrosPage({
       <p className="text-sm text-muted-foreground print:hidden">
         El cuadro completo es igual a INVENTARIO DIARIO del Excel: ahí se llena
         lo que hay en Principal, lo que va a cada tienda y las batidas. La hoja
-        de cada pastelera es el cuadro de su área. Al imprimir, cada cuadro va
-        en su propia página.
+        de cada pastelera es el cuadro de su área. Al imprimir, el cuadro
+        completo empieza en su propia página y las hojas de pastelera van
+        seguidas, varias por página si caben.
       </p>
 
       {ver !== "areas" && <CuadroCompleto fecha={fecha} dia={dia} batidas={batidas} />}
