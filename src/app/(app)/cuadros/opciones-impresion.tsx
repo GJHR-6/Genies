@@ -6,75 +6,88 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Opciones de impresión (10 dic, pedido de la dueña: la hoja salía en
- * muchas páginas y con la letra muy chica). Se elige qué columnas del
- * cuadro completo, el papel (carta u oficio), el tamaño de la letra y la
- * orientación. Se marca en <html data-imprimir / data-letra> y se agregan
- * reglas @page; `globals.css` hace el resto solo al imprimir.
+ * Imprimir (11 dic, simplificado: antes había columnas, papel, letra y
+ * orientación por separado y confundía). Ahora se elige solo QUÉ imprimir;
+ * cada opción ya trae su orientación y letra. Lo único aparte es el papel
+ * (carta u oficio), según la impresora.
+ *
+ * Se marca en <html data-imprimir data-parte data-papel data-orientacion> y
+ * se agregan reglas @page; `globals.css` hace el resto solo al imprimir.
  */
-export type QueImprimir = "despacho" | "produccion" | "empaque" | "todo";
-export type Papel = "carta" | "legal";
-export type Letra = "grande" | "mediana" | "chica";
-export type Orientacion = "horizontal" | "vertical";
+type Valor = "despacho" | "produccion" | "empaque" | "todo" | "areas";
+type Papel = "carta" | "legal";
 
-type Eleccion = { que: QueImprimir; papel: Papel; letra: Letra; orientacion: Orientacion };
+type Opcion = {
+  valor: Valor;
+  titulo: string;
+  detalle: string;
+  /** Qué parte de la página sale: el cuadro completo o las hojas de pastelera. */
+  parte: "completo" | "areas";
+  orientacion: "horizontal" | "vertical";
+};
 
-const QUE: { valor: QueImprimir; titulo: string; detalle: string }[] = [
-  { valor: "despacho", titulo: "Despacho", detalle: "Lo que va a cada tienda, su CM y el total a enviar" },
-  { valor: "produccion", titulo: "Producción", detalle: "Sin deco, DEC y PROD por batida, restante, sugerido y libras" },
-  { valor: "empaque", titulo: "Empaque", detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (sin tiendas, saldo, restante, sugerido ni libras)" },
-  { valor: "todo", titulo: "Cuadro completo", detalle: "Todo el cuadro: tiendas, saldo, batidas, restante, sugerido y libras" },
-];
-const PAPEL: { valor: Papel; titulo: string; detalle: string }[] = [
-  { valor: "carta", titulo: "Carta", detalle: "8½ × 11" },
-  { valor: "legal", titulo: "Oficio / Legal", detalle: "8½ × 14" },
-];
-const LETRA: { valor: Letra; titulo: string; detalle: string }[] = [
-  { valor: "grande", titulo: "Grande", detalle: "Más fácil de leer, más hojas" },
-  { valor: "mediana", titulo: "Mediana", detalle: "Recomendada" },
-  { valor: "chica", titulo: "Chica", detalle: "Menos hojas" },
-];
-const ORIENTACION: { valor: Orientacion; titulo: string; detalle: string }[] = [
-  { valor: "horizontal", titulo: "Horizontal", detalle: "Entran más columnas" },
-  { valor: "vertical", titulo: "Vertical", detalle: "Entran más filas" },
+const OPCIONES: Opcion[] = [
+  {
+    valor: "empaque",
+    titulo: "Empaque",
+    detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (unas 4 hojas, vertical)",
+    parte: "completo",
+    orientacion: "vertical",
+  },
+  {
+    valor: "despacho",
+    titulo: "Despacho",
+    detalle: "Lo que va a cada tienda y su CM (horizontal)",
+    parte: "completo",
+    orientacion: "horizontal",
+  },
+  {
+    valor: "produccion",
+    titulo: "Producción",
+    detalle: "DEC y PROD por batida, restante, sugerido y libras (horizontal)",
+    parte: "completo",
+    orientacion: "horizontal",
+  },
+  {
+    valor: "todo",
+    titulo: "Cuadro completo",
+    detalle: "Todas las columnas (horizontal)",
+    parte: "completo",
+    orientacion: "horizontal",
+  },
+  {
+    valor: "areas",
+    titulo: "Hojas de cada pastelera",
+    detalle: "Una por área, solo el día de hoy (vertical)",
+    parte: "areas",
+    orientacion: "vertical",
+  },
 ];
 
 const CLAVE = "genies:impresion";
-const POR_DEFECTO: Eleccion = { que: "despacho", papel: "carta", letra: "mediana", orientacion: "horizontal" };
 
-function leerGuardado(): Eleccion {
+function leerGuardado(): { valor?: Valor; papel: Papel } {
   try {
-    const g = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as Partial<Eleccion>;
-    return {
-      que: QUE.some((x) => x.valor === g.que) ? g.que! : POR_DEFECTO.que,
-      papel: PAPEL.some((x) => x.valor === g.papel) ? g.papel! : POR_DEFECTO.papel,
-      letra: LETRA.some((x) => x.valor === g.letra) ? g.letra! : POR_DEFECTO.letra,
-      orientacion: ORIENTACION.some((x) => x.valor === g.orientacion) ? g.orientacion! : POR_DEFECTO.orientacion,
-    };
+    const g = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as { valor?: Valor; papel?: Papel };
+    return { valor: g.valor, papel: g.papel === "legal" ? "legal" : "carta" };
   } catch {
-    return POR_DEFECTO;
+    return { papel: "carta" };
   }
-}
-
-/** Reglas de página: el papel para todo; el cuadro completo con su orientación. */
-function reglasPagina(e: Eleccion): string {
-  const tam = e.papel === "legal" ? "legal" : "letter";
-  const giro = e.orientacion === "horizontal" ? " landscape" : "";
-  return `@page { size: ${tam}; margin: 10mm; } @page cuadro { size: ${tam}${giro}; margin: 8mm; }`;
 }
 
 export function OpcionesImpresion({
   texto = "Imprimir",
-  conCuadroCompleto = true,
+  partes = {},
 }: {
   texto?: string;
-  /** Si lo que se imprime incluye el cuadro completo (elige columnas y orientación). */
-  conCuadroCompleto?: boolean;
+  /** Qué hay en la página para imprimir. Sin nada: se imprime la página tal cual. */
+  partes?: { completo?: boolean; areas?: boolean };
 }) {
+  const opciones = OPCIONES.filter((o) => partes[o.parte]);
   const [abierto, setAbierto] = useState(false);
-  const [eleccion, setEleccion] = useState<Eleccion>(POR_DEFECTO);
+  const [valor, setValor] = useState<Valor | null>(null);
+  const [papel, setPapel] = useState<Papel>("carta");
   const caja = useRef<HTMLDivElement>(null);
-  const cambiar = <K extends keyof Eleccion>(k: K, v: Eleccion[K]) => setEleccion((e) => ({ ...e, [k]: v }));
 
   // Cerrar al tocar afuera o con Escape.
   useEffect(() => {
@@ -93,29 +106,36 @@ export function OpcionesImpresion({
 
   const abrir = () => {
     // Cada computadora recuerda lo último que eligió.
-    if (!abierto) setEleccion(leerGuardado());
+    if (!abierto) {
+      const g = leerGuardado();
+      setPapel(g.papel);
+      setValor(opciones.some((o) => o.valor === g.valor) ? g.valor! : (opciones[0]?.valor ?? null));
+    }
     setAbierto((a) => !a);
   };
 
   const imprimir = () => {
+    const opcion = opciones.find((o) => o.valor === valor);
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(eleccion));
+      localStorage.setItem(CLAVE, JSON.stringify({ valor, papel }));
     } catch {
       /* sin almacenamiento */
     }
     const raiz = document.documentElement;
-    raiz.dataset.imprimir = conCuadroCompleto ? eleccion.que : "todo";
-    raiz.dataset.letra = eleccion.letra;
-    raiz.dataset.papel = eleccion.papel;
-    raiz.dataset.orientacion = eleccion.orientacion;
+    raiz.dataset.imprimir = opcion && opcion.parte === "completo" ? opcion.valor : "todo";
+    if (opcion) raiz.dataset.parte = opcion.parte;
+    raiz.dataset.papel = papel;
+    raiz.dataset.orientacion = opcion?.orientacion ?? "horizontal";
+    const tam = papel === "legal" ? "legal" : "letter";
+    const giro = opcion?.orientacion === "vertical" ? "" : " landscape";
     document.getElementById("genies-papel")?.remove();
     const estilo = document.createElement("style");
     estilo.id = "genies-papel";
-    estilo.textContent = `@media print { ${reglasPagina(eleccion)} }`;
+    estilo.textContent = `@media print { @page { size: ${tam}; margin: 10mm; } @page cuadro { size: ${tam}${giro}; margin: 8mm; } }`;
     document.head.appendChild(estilo);
     const limpiar = () => {
       delete raiz.dataset.imprimir;
-      delete raiz.dataset.letra;
+      delete raiz.dataset.parte;
       delete raiz.dataset.papel;
       delete raiz.dataset.orientacion;
       estilo.remove();
@@ -123,7 +143,7 @@ export function OpcionesImpresion({
     };
     window.addEventListener("afterprint", limpiar);
     setAbierto(false);
-    // Un instante para que el navegador aplique columnas, letra y papel.
+    // Un instante para que el navegador aplique columnas y papel.
     setTimeout(() => window.print(), 50);
   };
 
@@ -136,80 +156,66 @@ export function OpcionesImpresion({
       {abierto && (
         <div
           role="dialog"
-          aria-label="Opciones de impresión"
-          className="absolute right-0 z-20 mt-2 flex max-h-[80vh] w-[min(26rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto rounded-xl border bg-popover p-4 text-popover-foreground shadow-lg"
+          aria-label="Imprimir"
+          className="absolute right-0 z-20 mt-2 flex max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto rounded-xl border bg-popover p-4 text-popover-foreground shadow-lg"
         >
-          {conCuadroCompleto && (
-            <Grupo titulo="¿Qué columnas del cuadro completo?">
-              {QUE.map((q) => (
-                <Opcion key={q.valor} nombre="que" activa={eleccion.que === q.valor} alElegir={() => cambiar("que", q.valor)} {...q} />
+          {opciones.length > 1 && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-semibold">¿Qué querés imprimir?</legend>
+              {opciones.map((o) => (
+                <label
+                  key={o.valor}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm",
+                    valor === o.valor ? "border-primary bg-primary/10" : "hover:bg-accent"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="que-imprimir"
+                    checked={valor === o.valor}
+                    onChange={() => setValor(o.valor)}
+                    className="mt-1 accent-primary"
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{o.titulo}</span>
+                    <span className="block text-xs text-muted-foreground">{o.detalle}</span>
+                  </span>
+                </label>
               ))}
-            </Grupo>
+            </fieldset>
           )}
-          <Grupo titulo="Papel" columnas>
-            {PAPEL.map((p) => (
-              <Opcion key={p.valor} nombre="papel" activa={eleccion.papel === p.valor} alElegir={() => cambiar("papel", p.valor)} {...p} />
+          <fieldset className="flex items-center gap-2">
+            <legend className="sr-only">Papel</legend>
+            <span className="text-sm font-semibold">Papel:</span>
+            {(["carta", "legal"] as const).map((p) => (
+              <label
+                key={p}
+                className={cn(
+                  "flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm",
+                  papel === p ? "border-primary bg-primary/10 font-semibold" : "hover:bg-accent"
+                )}
+              >
+                <input
+                  type="radio"
+                  name="papel"
+                  checked={papel === p}
+                  onChange={() => setPapel(p)}
+                  className="accent-primary"
+                />
+                {p === "carta" ? "Carta" : "Oficio"}
+              </label>
             ))}
-          </Grupo>
-          <Grupo titulo="Tamaño de la letra" columnas={3}>
-            {LETRA.map((l) => (
-              <Opcion key={l.valor} nombre="letra" activa={eleccion.letra === l.valor} alElegir={() => cambiar("letra", l.valor)} {...l} />
-            ))}
-          </Grupo>
-          {conCuadroCompleto && (
-            <Grupo titulo="Cuadro completo" columnas>
-              {ORIENTACION.map((o) => (
-                <Opcion key={o.valor} nombre="orientacion" activa={eleccion.orientacion === o.valor} alElegir={() => cambiar("orientacion", o.valor)} {...o} />
-              ))}
-            </Grupo>
-          )}
-          <p className="text-xs text-muted-foreground">
-            En la ventana de impresión elegí el mismo papel y dejá la escala en «Predeterminada» (no «Ajustar a la página»).
-          </p>
+          </fieldset>
           <Button size="lg" onClick={imprimir}>
             <Printer />
             Imprimir
           </Button>
+          <p className="text-xs text-muted-foreground">
+            En la ventana que se abre, elegí el mismo papel y marcá «Gráficos de fondo» (en «Más opciones») para que salgan los colores.
+          </p>
         </div>
       )}
     </div>
-  );
-}
-
-function Grupo({ titulo, columnas, children }: { titulo: string; columnas?: boolean | 3; children: React.ReactNode }) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold">{titulo}</legend>
-      <div className={cn("grid gap-2", columnas === 3 ? "grid-cols-3" : columnas ? "grid-cols-2" : "grid-cols-1")}>{children}</div>
-    </fieldset>
-  );
-}
-
-function Opcion({
-  nombre,
-  activa,
-  alElegir,
-  titulo,
-  detalle,
-}: {
-  nombre: string;
-  activa: boolean;
-  alElegir: () => void;
-  titulo: string;
-  detalle: string;
-}) {
-  return (
-    <label
-      className={cn(
-        "flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm",
-        activa ? "border-primary bg-primary/10" : "hover:bg-accent"
-      )}
-    >
-      <input type="radio" name={nombre} checked={activa} onChange={alElegir} className="mt-1 accent-primary" />
-      <span className="min-w-0">
-        <span className="block font-semibold">{titulo}</span>
-        <span className="block text-xs text-muted-foreground">{detalle}</span>
-      </span>
-    </label>
   );
 }

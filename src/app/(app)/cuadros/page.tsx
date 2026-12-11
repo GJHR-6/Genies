@@ -61,7 +61,7 @@ type Ver = "todo" | "completo" | "areas";
 const OPCIONES_VER: { valor: Ver; etiqueta: string }[] = [
   { valor: "completo", etiqueta: "Cuadro completo" },
   { valor: "areas", etiqueta: "Hoja de cada pastelera" },
-  { valor: "todo", etiqueta: "Cuadro completo + hojas de pastelera" },
+  { valor: "todo", etiqueta: "Todo" },
 ];
 
 export default async function CuadrosPage({
@@ -265,19 +265,13 @@ export default async function CuadrosPage({
           </Link>
         </Button>
         <OpcionesImpresion
-          conCuadroCompleto={ver !== "areas"}
-          texto={
-            ver === "completo"
-              ? "Imprimir cuadro completo"
-              : ver === "areas"
-                ? "Imprimir hojas de pasteleras"
-                : "Imprimir cuadro completo y hojas"
-          }
+          texto="Imprimir…"
+          partes={{ completo: ver !== "areas", areas: ver !== "completo" }}
         />
       </EncabezadoSeccion>
 
       <div className="flex flex-col gap-1.5 print:hidden">
-        <p className="text-sm font-medium">¿Qué querés ver e imprimir?</p>
+        <p className="text-sm font-medium">¿Qué querés ver?</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Qué cuadros ver">
           {OPCIONES_VER.map((o) => {
             const query = new URLSearchParams();
@@ -333,9 +327,8 @@ export default async function CuadrosPage({
       <p className="text-sm text-muted-foreground print:hidden">
         El cuadro completo es igual a INVENTARIO DIARIO del Excel: ahí se llena
         lo que hay en Principal, lo que va a cada tienda y las batidas. La hoja
-        de cada pastelera es el cuadro de su área. Al imprimir, el cuadro
-        completo empieza en su propia página y las hojas de pastelera van
-        seguidas, varias por página si caben.
+        de cada pastelera es el cuadro de su área. Para imprimir, tocá
+        «Imprimir…» y elegí qué.
       </p>
 
       {ver !== "areas" && <CuadroCompleto fecha={fecha} dia={dia} batidas={batidas} />}
@@ -404,7 +397,7 @@ export default async function CuadrosPage({
           key={cuadro.titulo}
           // Al imprimir, varias hojas por página si caben (10 dic: ahorrar
           // papel); una hoja no se corta salvo que no quepa en una página.
-          className="break-inside-avoid rounded-lg border bg-card p-4 print:mb-6 print:rounded-none print:border-0 print:p-0"
+          className="hoja-pastelera break-inside-avoid rounded-lg border bg-card p-4 print:mb-6 print:rounded-none print:border-0 print:p-0"
         >
           <header className="mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black">
             <h2 className="text-lg font-bold">
