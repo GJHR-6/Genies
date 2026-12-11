@@ -164,7 +164,7 @@ export default async function HistorialPage({
         datosCuadro ? (
           <>
             <div className="flex justify-end print:hidden">
-              <OpcionesImpresion texto="Imprimir cuadro" />
+              <OpcionesImpresion texto="Imprimir…" partes={{ completo: true }} />
             </div>
             <CuadroCompleto fecha={fecha} dia={datosCuadro[0]} batidas={datosCuadro[1]} />
           </>

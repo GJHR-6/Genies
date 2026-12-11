@@ -121,6 +121,12 @@
   /* «Empaque» (10 dic): sin las columnas de cada tienda ni su CM, ni TOTAL
      A ENVIAR, SALDO, RESTANTE, SUGERIDO y libras: queda Producto, Deco,
      Sin deco, Inv/Total, DEC y PROD. «Todo» imprime todo el cuadro. */
+  /* Qué parte de /cuadros sale (11 dic): el cuadro completo o las hojas
+     de pastelera (lo elige «Imprimir…»). */
+  html[data-parte="completo"] .hoja-pastelera,
+  html[data-parte="areas"] .hoja-cuadro {
+    display: none !important;
+  }
   html[data-imprimir="empaque"] .col-tienda,
   html[data-imprimir="empaque"] .col-sin-empaque {
     display: none !important;

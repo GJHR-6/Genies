@@ -156,7 +156,7 @@ function Encabezado({ fecha, hoy }: { fecha: string; hoy: string }) {
           >
             ← Hoy
           </Link>
-          <OpcionesImpresion texto="Imprimir hojas de tiendas" conCuadroCompleto={false} />
+          <OpcionesImpresion texto="Imprimir hojas de tiendas" />
         </div>
       </div>
       <ElegirDia fecha={fecha} hoy={hoy} ruta="/cuadros/despacho" />

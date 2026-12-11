@@ -645,8 +645,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
         <p className="mt-2 text-xs text-muted-foreground">
           <span className="font-semibold text-primary">• 12</span> = cambiado a
           mano · <span className="italic">12</span> en cursiva = la tienda aún no
-          anota ese producto · — = la tienda no lleva ese producto · Al imprimir,
-          en «Imprimir…» elegís qué columnas, el papel y el tamaño de la letra.
+          anota ese producto · — = la tienda no lleva ese producto.
         </p>
       </div>
 
