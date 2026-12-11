@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
  * Imprimir (11 dic, simplificado: antes había columnas, papel, letra y
  * orientación por separado y confundía). Ahora se elige solo QUÉ imprimir;
  * cada opción ya trae su orientación y letra. Lo único aparte es el papel
- * (carta u oficio), según la impresora.
+ * (carta u oficio), según la impresora. Todas salen en vertical salvo el
+ * cuadro completo con todas las columnas (11 dic).
  *
  * Se marca en <html data-imprimir data-parte data-papel data-orientacion> y
  * se agregan reglas @page; `globals.css` hace el resto solo al imprimir.
@@ -30,35 +31,37 @@ const OPCIONES: Opcion[] = [
   {
     valor: "empaque",
     titulo: "Empaque",
-    detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (unas 4 hojas, vertical)",
+    detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (unas 4 hojas)",
     parte: "completo",
     orientacion: "vertical",
   },
   {
     valor: "despacho",
     titulo: "Despacho",
-    detalle: "Lo que va a cada tienda y su CM (horizontal)",
+    detalle: "Lo que va a cada tienda y su CM",
     parte: "completo",
-    orientacion: "horizontal",
+    orientacion: "vertical",
   },
   {
     valor: "produccion",
     titulo: "Producción",
-    detalle: "DEC y PROD por batida, restante, sugerido y libras (horizontal)",
+    detalle: "DEC y PROD por batida, restante, sugerido y libras",
     parte: "completo",
-    orientacion: "horizontal",
+    orientacion: "vertical",
   },
   {
     valor: "todo",
     titulo: "Cuadro completo",
-    detalle: "Todas las columnas (horizontal)",
+    // Todas las columnas no entran a lo ancho en vertical (11 dic: la letra
+    // salía diminuta y se cortaban las libras): es la única en horizontal.
+    detalle: "Todas las columnas (en horizontal: no entran parado)",
     parte: "completo",
     orientacion: "horizontal",
   },
   {
     valor: "areas",
     titulo: "Hojas de cada pastelera",
-    detalle: "Una por área, solo el día de hoy (vertical)",
+    detalle: "Una por área, solo el día de hoy",
     parte: "areas",
     orientacion: "vertical",
   },
