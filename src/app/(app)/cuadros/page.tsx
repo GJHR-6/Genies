@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import { hoyTegucigalpa, fechaElegida, formatoLargo } from "@/lib/fechas";
 import { ElegirDia } from "@/components/elegir-dia";
@@ -424,7 +425,7 @@ export default async function CuadrosPage({
             </div>
           </header>
           <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[900px] border-collapse text-sm print:min-w-0 print:text-xs">
+          <table className="w-full min-w-[900px] border-collapse text-sm print:w-auto print:min-w-0 print:text-xs">
             <thead>
               <tr>
                 <th rowSpan={2} className={`${borde} w-16 px-1 py-1 text-center font-semibold uppercase`}>
@@ -468,17 +469,27 @@ export default async function CuadrosPage({
             <tbody>
               {secciones.map((seccion) => (
                 <Fragment key={seccion.nombre}>
-                  <tr className="bg-muted/50 print:bg-black/10">
+                  <tr className="bg-muted print:bg-black/25 [print-color-adjust:exact]">
                     <td colSpan={3 + DIAS_SEMANA.length * porDia} className={`${borde} py-0.5 px-2 text-xs font-bold uppercase tracking-wide`}>
                       {seccion.nombre}
                     </td>
                   </tr>
-                  {seccion.filas.map(({ producto: p, batidas, minimo, total }) => (
-                    <tr key={p.id} className={total ? "bg-muted/60 font-semibold print:bg-black/10" : undefined}>
+                  {/* Filas alternadas (11 dic, pedido de la dueña): una blanca y
+                      una gris, para seguir la línea sin regla. */}
+                  {seccion.filas.map(({ producto: p, batidas, minimo, total }, i) => (
+                    <tr
+                      key={p.id}
+                      className={cn(
+                        "[print-color-adjust:exact]",
+                        total
+                          ? "bg-muted/60 font-semibold print:bg-black/10"
+                          : i % 2 === 1 && "bg-secondary/40 print:bg-black/[0.12]"
+                      )}
+                    >
                       <td className={`${borde} px-1 text-right tabular-nums`}>
                         {(minimo !== undefined ? minimo : minimoDe(p.id)) || 0}
                       </td>
-                      <td className={`${borde} px-2 font-medium`}>
+                      <td className={`${borde} px-2 font-bold print:whitespace-nowrap`}>
                         {p.nombre}
                         {p.tamano ? ` · ${p.tamano}` : ""}
                       </td>
@@ -491,7 +502,7 @@ export default async function CuadrosPage({
                   {secciones.length > 1 && seccion.filas.length > 1 && (
                     <tr>
                       <td className={borde} />
-                      <td className={`${borde} px-2 text-xs font-semibold first-letter:uppercase`}>
+                      <td className={`${borde} px-2 text-xs font-bold first-letter:uppercase`}>
                         Total {seccion.nombre.toLowerCase()}
                       </td>
                       {celdasDias(

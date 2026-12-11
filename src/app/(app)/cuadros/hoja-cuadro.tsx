@@ -803,7 +803,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
                           esPorcion(p) && total > 0 && "fila-porcion"
                         )}
                       >
-                        <td className="sticky left-0 z-[1] shadow-[1px_0_0_var(--border)] bg-background px-3 py-1.5 font-medium print:static">
+                        <td className="sticky left-0 z-[1] shadow-[1px_0_0_var(--border)] bg-background px-3 py-1.5 font-bold print:static">
                           {p.nombre}
                           {p.tamano ? ` · ${p.tamano}` : ""}
                         </td>
