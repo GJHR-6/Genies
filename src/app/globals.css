@@ -184,6 +184,30 @@
   .tabla-cuadro tr {
     break-inside: avoid;
   }
+  /* «Empaque» (10 dic, salía en 7 hojas): pocas columnas, así que el nombre
+     va en una línea y las filas son bajas y parejas. */
+  html[data-imprimir="empaque"] .tabla-cuadro td,
+  html[data-imprimir="empaque"] .tabla-cuadro th {
+    padding: 0 4px !important;
+    line-height: 1.1 !important;
+  }
+  html[data-imprimir="empaque"] .tabla-cuadro td:first-child:not([colspan]),
+  html[data-imprimir="empaque"] .tabla-cuadro th:first-child {
+    white-space: nowrap !important;
+    width: auto;
+  }
+  html[data-imprimir="empaque"] .tabla-cuadro td.celda-principal {
+    font-size: 1em !important;
+  }
+  html[data-imprimir="empaque"] .tabla-cuadro td :is(span, div).block,
+  html[data-imprimir="empaque"] .tabla-cuadro th span.block {
+    display: inline !important;
+    margin-left: 0.3em;
+  }
+  html[data-imprimir="empaque"] .tabla-cuadro td span.inline-block {
+    width: 9px;
+    height: 9px;
+  }
   .tabla-cuadro thead {
     display: table-header-group;
   }
