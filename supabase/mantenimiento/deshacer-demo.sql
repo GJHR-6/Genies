@@ -1,3 +1,5 @@
+-- ⚠️ NO CORRER (10 dic 2026): la demo ya se borró y en estas fechas hay datos
+-- reales de Altara y Chalets (17 y 18 nov) que este script también borraría.
 -- Deshace los datos de DEMO cargados en noviembre 2026:
 --   · Altara y Chalets: 13, 14 y 16 nov (cargados el 17 nov).
 --   · Principal y Cypress: 13, 14, 16, 17 y 18 nov (cargados el 19 nov),

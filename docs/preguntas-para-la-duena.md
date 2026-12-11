@@ -43,14 +43,14 @@ Lista de dudas pendientes al repasar el sistema (actualizada el 10 de diciembre 
 ## Cuadros y cálculos
 
 11. **MÍNIMO de los cuadros por área**: hoy es el objetivo de Principal. ¿Es eso, u otro número (por ejemplo, el mínimo a producir siempre)?
-12. **RESTANTE (sobrantes)**: ¿cómo se calcula? Hoy se escribe a mano.
+12. ~~**RESTANTE (sobrantes)**~~ ✅ *Respondida (10 dic):* la cuenta automática le sirve (lo escrito a mano sigue mandando).
 13. **Hojas de cada pastelera**: ¿deben tomar las batidas cambiadas a mano en el cuadro completo? (El reparto ya toma el PROD escrito por batida.)
 
 ## Objetivos que el Excel no deja leer
 
 14. **CHEESECAKE PEQUEÑO** dice «1 CADA UNO» en todas las tiendas: ¿es 1 de cada sabor (fresa, Oreo, maracuyá), o sea 3?
     *Mientras tanto:* 1 (2 en Chalets).
-15. **ELOTE en Century** dice «Y»: ¿cuánto debe ser?
+15. ~~**ELOTE en Century**~~ ✅ *Respondida (10 dic):* objetivo 0.
     *Mientras tanto:* sin objetivo.
 
 ## Errores de fórmula en el Excel (para corregir allá)
