@@ -98,7 +98,7 @@ export default async function DespachoPage({
                     key={p.id}
                     className="border-b border-border/60 print:border-black/40"
                   >
-                    <td className="py-1.5 pr-2 font-medium">
+                    <td className="py-1.5 pr-2 font-bold">
                       {nombre(p)}
                       {(dia.arrastre[`${p.id}-${s.id}`] ?? 0) > 0 && s.id !== dia.principalId && (
                         <span className="ml-2 text-xs font-normal text-muted-foreground print:text-black/70">

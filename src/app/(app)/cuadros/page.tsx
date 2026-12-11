@@ -489,7 +489,7 @@ export default async function CuadrosPage({
                       <td className={`${borde} px-1 text-right tabular-nums`}>
                         {(minimo !== undefined ? minimo : minimoDe(p.id)) || 0}
                       </td>
-                      <td className={`${borde} px-2 font-medium print:whitespace-nowrap`}>
+                      <td className={`${borde} px-2 font-bold print:whitespace-nowrap`}>
                         {p.nombre}
                         {p.tamano ? ` · ${p.tamano}` : ""}
                       </td>
@@ -502,7 +502,7 @@ export default async function CuadrosPage({
                   {secciones.length > 1 && seccion.filas.length > 1 && (
                     <tr>
                       <td className={borde} />
-                      <td className={`${borde} px-2 text-xs font-semibold first-letter:uppercase`}>
+                      <td className={`${borde} px-2 text-xs font-bold first-letter:uppercase`}>
                         Total {seccion.nombre.toLowerCase()}
                       </td>
                       {celdasDias(
