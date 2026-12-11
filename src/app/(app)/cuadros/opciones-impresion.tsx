@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
  * Imprimir (11 dic, simplificado: antes había columnas, papel, letra y
  * orientación por separado y confundía). Ahora se elige solo QUÉ imprimir;
  * cada opción ya trae su orientación y letra. Lo único aparte es el papel
- * (carta u oficio), según la impresora.
+ * (carta u oficio), según la impresora. Todas salen en vertical salvo el
+ * cuadro completo con todas las columnas (11 dic).
  *
  * Se marca en <html data-imprimir data-parte data-papel data-orientacion> y
  * se agregan reglas @page; `globals.css` hace el resto solo al imprimir.
@@ -30,35 +31,37 @@ const OPCIONES: Opcion[] = [
   {
     valor: "empaque",
     titulo: "Empaque",
-    detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (unas 4 hojas, vertical)",
+    detalle: "Deco, Sin deco, Inv/Total, DEC y PROD (unas 4 hojas)",
     parte: "completo",
     orientacion: "vertical",
   },
   {
     valor: "despacho",
     titulo: "Despacho",
-    detalle: "Lo que va a cada tienda y su CM (horizontal)",
+    detalle: "Lo que va a cada tienda y su CM",
     parte: "completo",
-    orientacion: "horizontal",
+    orientacion: "vertical",
   },
   {
     valor: "produccion",
     titulo: "Producción",
-    detalle: "DEC y PROD por batida, restante, sugerido y libras (horizontal)",
+    detalle: "DEC y PROD por batida, restante, sugerido y libras",
     parte: "completo",
-    orientacion: "horizontal",
+    orientacion: "vertical",
   },
   {
     valor: "todo",
     titulo: "Cuadro completo",
-    detalle: "Todas las columnas (horizontal)",
+    // Todas las columnas no entran a lo ancho en vertical (11 dic: la letra
+    // salía diminuta y se cortaban las libras): es la única en horizontal.
+    detalle: "Todas las columnas",
     parte: "completo",
     orientacion: "horizontal",
   },
   {
     valor: "areas",
     titulo: "Hojas de cada pastelera",
-    detalle: "Una por área, solo el día de hoy (vertical)",
+    detalle: "Una por área, solo el día de hoy",
     parte: "areas",
     orientacion: "vertical",
   },
@@ -66,12 +69,12 @@ const OPCIONES: Opcion[] = [
 
 const CLAVE = "genies:impresion";
 
-function leerGuardado(): { valor?: Valor; papel: Papel } {
+function leerGuardado(): { valor?: Valor; papel: Papel; vertical: boolean } {
   try {
-    const g = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as { valor?: Valor; papel?: Papel };
-    return { valor: g.valor, papel: g.papel === "legal" ? "legal" : "carta" };
+    const g = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as { valor?: Valor; papel?: Papel; vertical?: boolean };
+    return { valor: g.valor, papel: g.papel === "legal" ? "legal" : "carta", vertical: g.vertical === true };
   } catch {
-    return { papel: "carta" };
+    return { papel: "carta", vertical: false };
   }
 }
 
@@ -87,6 +90,8 @@ export function OpcionesImpresion({
   const [abierto, setAbierto] = useState(false);
   const [valor, setValor] = useState<Valor | null>(null);
   const [papel, setPapel] = useState<Papel>("carta");
+  /** Solo el cuadro completo deja elegir: horizontal (recomendado) o vertical. */
+  const [vertical, setVertical] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
 
   // Cerrar al tocar afuera o con Escape.
@@ -109,15 +114,18 @@ export function OpcionesImpresion({
     if (!abierto) {
       const g = leerGuardado();
       setPapel(g.papel);
+      setVertical(g.vertical);
       setValor(opciones.some((o) => o.valor === g.valor) ? g.valor! : (opciones[0]?.valor ?? null));
     }
     setAbierto((a) => !a);
   };
 
   const imprimir = () => {
-    const opcion = opciones.find((o) => o.valor === valor);
+    const elegida = opciones.find((o) => o.valor === valor);
+    const opcion =
+      elegida && elegida.valor === "todo" && vertical ? { ...elegida, orientacion: "vertical" as const } : elegida;
     try {
-      localStorage.setItem(CLAVE, JSON.stringify({ valor, papel }));
+      localStorage.setItem(CLAVE, JSON.stringify({ valor, papel, vertical }));
     } catch {
       /* sin almacenamiento */
     }
@@ -180,6 +188,36 @@ export function OpcionesImpresion({
                   <span className="min-w-0">
                     <span className="block font-semibold">{o.titulo}</span>
                     <span className="block text-xs text-muted-foreground">{o.detalle}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {valor === "todo" && (
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1 text-sm font-semibold">Cuadro completo:</legend>
+              {([false, true] as const).map((v) => (
+                <label
+                  key={String(v)}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 text-sm",
+                    vertical === v ? "border-primary bg-primary/10" : "hover:bg-accent"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="orientacion"
+                    checked={vertical === v}
+                    onChange={() => setVertical(v)}
+                    className="mt-1 accent-primary"
+                  />
+                  <span>
+                    <span className="font-semibold">{v ? "Vertical" : "Horizontal"}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {v
+                        ? "Para que entre, en la ventana de impresión poné la escala en 40 % (letra muy chica)"
+                        : "Recomendado"}
+                    </span>
                   </span>
                 </label>
               ))}
