@@ -625,7 +625,7 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
             <p>
               <span className="font-semibold">3. Revisá el SALDO.</span>{" "}
               <span className="text-muted-foreground">
-                INV/TOTAL + CM − lo que se manda. En{" "}
+                INV/TOTAL − lo que se manda (el CM no suma). En{" "}
                 <span className="font-semibold text-destructive">rojo</span>,
                 falta producto: hay que hornear o mandar menos.
               </span>
