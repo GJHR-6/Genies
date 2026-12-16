@@ -7,6 +7,8 @@ describe("tamanoChocolateFrio", () => {
     expect(tamanoChocolateFrio("SELVA NEGRA 8")).toBe("8");
     expect(tamanoChocolateFrio("Porciones CHOCOCREMA")).toBeNull();
     expect(tamanoChocolateFrio("ECLIPSE 6")).toBeNull();
+    // Chocoalmendra va aparte (16 dic).
+    expect(tamanoChocolateFrio("CHOCOALMENDRA 6")).toBeNull();
   });
 });
 

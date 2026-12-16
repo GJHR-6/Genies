@@ -205,7 +205,7 @@ async function pasosCuadros(g, p, admin) {
     await g.paso(p, "Cambiá un sugerido", "Tocá el número, escribí el nuevo y presioná Enter. Si lo dejás vacío, vuelve al calculado.", p.getByRole("button", { name: /^Sugerido de VAINILLA 6X2 en Principal/ }));
   }
   await ir(p, `/cuadros?ver=completo&fecha=${DIA_CUADRO}`);
-  await g.paso(p, "Cuadros: elegí qué ver e imprimir", "Cuadro completo, Hoja de cada pastelera, o las dos juntas.", p.getByText("¿Qué querés ver e imprimir?").locator("xpath=.."));
+  await g.paso(p, "Cuadros: elegí qué ver", "Cuadro completo, Hoja de cada pastelera, o Todo.", p.getByText("¿Qué querés ver?", { exact: true }).locator("xpath=.."));
   await g.paso(p, "Elegí el día", "Hoy, o un día anterior para revisarlo o reimprimirlo (lo que cambies se guarda en ese día). Estas capturas son del lunes 7 de diciembre.", p.getByRole("button", { name: "Ver", exact: true }).locator("xpath=.."));
   await p.getByRole("tab", { name: "Despacho" }).click();
   await p.waitForTimeout(600);
@@ -223,10 +223,10 @@ async function pasosCuadros(g, p, admin) {
   await p.getByRole("tab", { name: "Todo" }).click();
   await p.waitForTimeout(600);
   await g.paso(p, "Pestaña Todo: Deco y Sin deco de Principal", "Lo que hay en Principal. Se toca para escribirlo; se guarda en el inventario de Principal de ese día.", p.getByRole("button", { name: /^Deco de VAINILLA 6X2/ }));
-  await g.paso(p, "Revisá el SALDO", "SALDO = lo que hay en Principal + CM − lo que se manda. En rojo, falta producto: hay que hornear o mandar menos.", p.locator("th", { hasText: /^Saldo$/ }).first());
+  await g.paso(p, "Revisá el SALDO", "SALDO = lo que hay en Principal − lo que se manda (el CM no suma). En rojo, falta producto: hay que hornear o mandar menos.", p.locator("th", { hasText: /^Saldo$/ }).first());
   await p.getByRole("button", { name: /^Imprimir/ }).first().click();
   await p.waitForTimeout(500);
-  await g.paso(p, "Imprimí", "El botón de imprimir abre las opciones: qué columnas del cuadro completo (Despacho, Producción o Todo), papel (carta u oficio), tamaño de la letra y orientación. Tocá «Imprimir» y, en la ventana del navegador, dejá la escala en «Predeterminada».", p.getByRole("dialog", { name: "Opciones de impresión" }));
+  await g.paso(p, "Imprimí", "«Imprimir…» pregunta solo qué imprimir (Empaque, Despacho, Producción, Cuadro completo u Hojas de cada pastelera) y el papel (carta u oficio). Tocá «Imprimir» y, en la ventana del navegador, marcá «Gráficos de fondo» para que salgan los colores.", p.getByRole("dialog", { name: "Imprimir" }));
   await p.keyboard.press("Escape");
   await ir(p, `/cuadros?ver=areas&fecha=${DIA_CUADRO}`);
   await g.paso(p, "Hoja de cada pastelera", "El cuadro de cada área con lo que hay que hornear (o decorar) en cada batida. Al imprimir sale solo el día elegido.", p.locator("main article").first().locator("h2").first().locator("xpath=.."));
