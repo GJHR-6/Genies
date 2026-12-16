@@ -29,6 +29,8 @@ export const dynamic = "force-dynamic";
 
 type Cuadro = {
   titulo: string;
+  /** Va en la página compartida (Carolina y Silvia, Silvia y Audry). */
+  juntas?: boolean;
   encargadas: string | null;
   /** Productos del cuadro con lo de hoy (PROD o DEC; 0 = nada) y sus batidas. */
   filas: {
@@ -43,6 +45,30 @@ type Cuadro = {
     total?: boolean;
   }[];
 };
+
+/**
+ * Hoja de Decoración (15 dic, pedido de la dueña): llega hasta QUEQUITOS
+ * CHOCOLATE (6); lo que va después en la lista no sale ahí (lo de repostería
+ * fría y demás lo decora una pastelera en su hoja).
+ */
+const ULTIMO_DE_DECORACION = 42;
+/**
+ * Al imprimir, Carolina y Silvia (4B / 5B), Silvia (5B) y Audry (5) van juntas
+ * en una página (15 dic, pedido de la dueña), en dos columnas: son hojas
+ * chicas y angostas.
+ */
+const AREAS_JUNTAS = new Set([10, 8, 6]);
+
+/** Junta en un grupo las hojas seguidas que van en la página compartida. */
+function gruposDeHojas(cuadros: Cuadro[]): Cuadro[][] {
+  const grupos: Cuadro[][] = [];
+  for (const c of cuadros) {
+    const ultimo = grupos[grupos.length - 1];
+    if (c.juntas && ultimo?.[0].juntas) ultimo.push(c);
+    else grupos.push([c]);
+  }
+  return grupos;
+}
 
 /** Columnas de la semana, como la hoja de papel (1 = lunes … 6 = sábado). */
 const DIAS_SEMANA = [
@@ -192,10 +218,13 @@ export default async function CuadrosPage({
   // decora?», 17 nov) sale al final de su hoja, en «Para decorar», con el
   // DEC por batida; no en el cuadro general de Decoración.
   const idsAreas = new Set(areas.map((a) => a.id));
+  const ordenTopeDecoracion =
+    ordenExcel.find((p) => p.id === ULTIMO_DE_DECORACION)?.orden ?? Number.POSITIVE_INFINITY;
   const decoraPastelera = (p: ProductoSugerido) =>
     p.area_decoracion_id !== null && idsAreas.has(p.area_decoracion_id);
   const cuadros: Cuadro[] = areas.map((a) => ({
     titulo: a.nombre,
+    juntas: AREAS_JUNTAS.has(a.id),
     encargadas: a.encargadas,
     filas: [
       // Chocolate frío (chocoalemán, chococrema, selva negra, chocoalmendra)
@@ -225,7 +254,7 @@ export default async function CuadrosPage({
     titulo: "Decoración",
     encargadas: null,
     filas: filasDe(
-      ordenExcel.filter((p) => !decoraPastelera(p)),
+      ordenExcel.filter((p) => !decoraPastelera(p) && (p.orden ?? 0) <= ordenTopeDecoracion),
       efectivas.dec
     ).filter((f) => f.producto.lleva_decoracion || f.cantidad > 0),
   });
@@ -246,102 +275,8 @@ export default async function CuadrosPage({
   const conTrabajo = cuadros.filter((c) => c.filas.length > 0);
   const hayBatidas = efectivas.prod.size > 0;
 
-  return (
-    <section className="flex flex-col gap-4 print:block">
-      <EncabezadoSeccion
-        grupo={GRUPO_HOY}
-        actual="cuadros"
-        detalle={
-          <>
-            <span className="first-letter:uppercase">{formatoLargo(fecha)}</span>
-            <ChipColorDia fecha={fecha} />
-          </>
-        }
-      >
-        <Button asChild size="lg" variant="outline" className="print:hidden">
-          <Link href={fecha === hoy ? "/cuadros/despacho" : `/cuadros/despacho?fecha=${fecha}`}>
-            <Truck />
-            Hoja de cada tienda
-          </Link>
-        </Button>
-        <OpcionesImpresion
-          texto="Imprimir…"
-          partes={{ completo: ver !== "areas", areas: ver !== "completo" }}
-        />
-      </EncabezadoSeccion>
-
-      <div className="flex flex-col gap-1.5 print:hidden">
-        <p className="text-sm font-medium">¿Qué querés ver?</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Qué cuadros ver">
-          {OPCIONES_VER.map((o) => {
-            const query = new URLSearchParams();
-            if (o.valor !== "todo") query.set("ver", o.valor);
-            if (fecha !== hoy) query.set("fecha", fecha);
-            const href = query.size ? `/cuadros?${query}` : "/cuadros";
-            return (
-              <Link
-                key={o.valor}
-                href={href}
-                aria-current={ver === o.valor ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
-                  ver === o.valor
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "bg-background hover:bg-accent"
-                }`}
-              >
-                {o.etiqueta}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      <ElegirDia
-        fecha={fecha}
-        hoy={hoy}
-        ruta="/cuadros"
-        conservar={ver === "todo" ? {} : { ver }}
-      />
-      {fecha !== hoy && (
-        <Aviso tipo="info" className="print:hidden">
-          Estás viendo un día anterior. Lo que cambies acá se guarda en ese día.
-        </Aviso>
-      )}
-
-      {pendientes > 0 && (
-        <Aviso tipo="aviso" className="print:hidden">
-          {pendientes === 1
-            ? "1 tienda todavía no termina su inventario"
-            : `${pendientes} tiendas todavía no terminan su inventario`}
-          : sus números pueden cambiar. Si imprimís ahora, revisalos después.
-        </Aviso>
-      )}
-
-      {conRegla.length === 0 && (
-        <Aviso tipo="info">
-          Todavía no hay productos con objetivos. Agregalos en Catálogos →
-          Objetivos por tienda.
-        </Aviso>
-      )}
-
-      <p className="text-sm text-muted-foreground print:hidden">
-        El cuadro completo es igual a INVENTARIO DIARIO del Excel: ahí se llena
-        lo que hay en Principal, lo que va a cada tienda y las batidas. La hoja
-        de cada pastelera es el cuadro de su área. Para imprimir, tocá
-        «Imprimir…» y elegí qué.
-      </p>
-
-      {ver !== "areas" && <CuadroCompleto fecha={fecha} dia={dia} batidas={batidas} />}
-
-      {ver !== "completo" && !hayBatidas && (
-        <Aviso tipo="info" className="print:hidden">
-          Los cuadros de cada área salen con lo que se manda a producir (PROD
-          de las batidas del cuadro completo). Todavía no hay nada que producir
-          hoy: se llena a medida que las tiendas anotan su inventario.
-        </Aviso>
-      )}
-
-      {(ver === "completo" ? [] : conTrabajo).map((cuadro) => {
+  /** La hoja (cuadro) de un área, como la hoja de papel. */
+  const hoja = (cuadro: Cuadro) => {
         const esDecoracion = cuadro.titulo === "Decoración";
         // Secciones (VAINILLA, CHOCOLATE…) en el orden del Excel.
         const secciones: { nombre: string; filas: Cuadro["filas"] }[] = [];
@@ -385,7 +320,7 @@ export default async function CuadrosPage({
               {Array.from({ length: porDia }, (_, i) => (
                 <td
                   key={i}
-                  className={`${borde} h-8 w-10 px-1 text-right tabular-nums ${n === hoySemana ? `${hoyClase} ${clase}` : OTRO_DIA}`}
+                  className={`${borde} h-8 w-10 print:h-6 px-1 text-right tabular-nums ${n === hoySemana ? `${hoyClase} ${clase}` : OTRO_DIA}`}
                 >
                   {n === hoySemana && hoy ? hoy[i] : null}
                 </td>
@@ -397,9 +332,18 @@ export default async function CuadrosPage({
           key={cuadro.titulo}
           // Al imprimir, varias hojas por página si caben (10 dic: ahorrar
           // papel); una hoja no se corta salvo que no quepa en una página.
-          className="hoja-pastelera break-inside-avoid rounded-lg border bg-card p-4 print:mb-6 print:rounded-none print:border-0 print:p-0"
+          className={cn(
+            "hoja-pastelera break-inside-avoid rounded-lg border bg-card p-4 print:mb-4 print:rounded-none print:border-0 print:p-0",
+            cuadro.juntas && "print:mb-4 print:break-inside-avoid-column"
+          )}
         >
-          <header className="mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black">
+          <header
+            className={cn(
+              "mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black",
+              // En la página compartida (dos columnas) el día va debajo del título.
+              cuadro.juntas && "print:flex-col print:gap-0"
+            )}
+          >
             <h2 className="text-lg font-bold">
               {esDecoracion
                 ? "Cuadro de decoración"
@@ -509,7 +453,7 @@ export default async function CuadrosPage({
               ))}
               {Array.from({ length: RENGLONES_EXTRA }, (_, i) => (
                 <tr key={`extra-${i}`}>
-                  <td className={`${borde} h-8`} />
+                  <td className={`${borde} h-8 print:h-6`} />
                   <td className={borde} />
                   {celdasDias(null)}
                   <td className={`${borde} ${CHECK}`} />
@@ -529,7 +473,7 @@ export default async function CuadrosPage({
             </tfoot>
           </table>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground print:text-black/60">
+          <p className="mt-2 text-xs text-muted-foreground print:hidden">
             Mínimo = lo que Principal debe tener. Hoy{color ? ` (${color.nombre.toLowerCase()})` : ""}
             ya trae lo que hay que {esDecoracion ? "decorar" : "producir"}
 , en una casilla por batida (B1, B2…){esDecoracion ? " y el SALDO al final" : ""}.
@@ -537,7 +481,115 @@ export default async function CuadrosPage({
           </p>
         </article>
         );
-      })}
+  };
+
+  return (
+    <section className="flex flex-col gap-4 print:block">
+      <EncabezadoSeccion
+        grupo={GRUPO_HOY}
+        actual="cuadros"
+        detalle={
+          <>
+            <span className="first-letter:uppercase">{formatoLargo(fecha)}</span>
+            <ChipColorDia fecha={fecha} />
+          </>
+        }
+      >
+        <Button asChild size="lg" variant="outline" className="print:hidden">
+          <Link href={fecha === hoy ? "/cuadros/despacho" : `/cuadros/despacho?fecha=${fecha}`}>
+            <Truck />
+            Hoja de cada tienda
+          </Link>
+        </Button>
+        <OpcionesImpresion
+          texto="Imprimir…"
+          partes={{ completo: ver !== "areas", areas: ver !== "completo" }}
+        />
+      </EncabezadoSeccion>
+
+      <div className="flex flex-col gap-1.5 print:hidden">
+        <p className="text-sm font-medium">¿Qué querés ver?</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Qué cuadros ver">
+          {OPCIONES_VER.map((o) => {
+            const query = new URLSearchParams();
+            if (o.valor !== "todo") query.set("ver", o.valor);
+            if (fecha !== hoy) query.set("fecha", fecha);
+            const href = query.size ? `/cuadros?${query}` : "/cuadros";
+            return (
+              <Link
+                key={o.valor}
+                href={href}
+                aria-current={ver === o.valor ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
+                  ver === o.valor
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "bg-background hover:bg-accent"
+                }`}
+              >
+                {o.etiqueta}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      <ElegirDia
+        fecha={fecha}
+        hoy={hoy}
+        ruta="/cuadros"
+        conservar={ver === "todo" ? {} : { ver }}
+      />
+      {fecha !== hoy && (
+        <Aviso tipo="info" className="print:hidden">
+          Estás viendo un día anterior. Lo que cambies acá se guarda en ese día.
+        </Aviso>
+      )}
+
+      {pendientes > 0 && (
+        <Aviso tipo="aviso" className="print:hidden">
+          {pendientes === 1
+            ? "1 tienda todavía no termina su inventario"
+            : `${pendientes} tiendas todavía no terminan su inventario`}
+          : sus números pueden cambiar. Si imprimís ahora, revisalos después.
+        </Aviso>
+      )}
+
+      {conRegla.length === 0 && (
+        <Aviso tipo="info">
+          Todavía no hay productos con objetivos. Agregalos en Catálogos →
+          Objetivos por tienda.
+        </Aviso>
+      )}
+
+      <p className="text-sm text-muted-foreground print:hidden">
+        El cuadro completo es igual a INVENTARIO DIARIO del Excel: ahí se llena
+        lo que hay en Principal, lo que va a cada tienda y las batidas. La hoja
+        de cada pastelera es el cuadro de su área. Para imprimir, tocá
+        «Imprimir…» y elegí qué.
+      </p>
+
+      {ver !== "areas" && <CuadroCompleto fecha={fecha} dia={dia} batidas={batidas} />}
+
+      {ver !== "completo" && !hayBatidas && (
+        <Aviso tipo="info" className="print:hidden">
+          Los cuadros de cada área salen con lo que se manda a producir (PROD
+          de las batidas del cuadro completo). Todavía no hay nada que producir
+          hoy: se llena a medida que las tiendas anotan su inventario.
+        </Aviso>
+      )}
+
+      {gruposDeHojas(ver === "completo" ? [] : conTrabajo).map((grupo) =>
+        grupo.length === 1 ? (
+          hoja(grupo[0])
+        ) : (
+          <div
+            key={grupo[0].titulo}
+            className="flex flex-col gap-4 print:block print:break-before-page print:columns-2 print:gap-x-6"
+          >
+            {grupo.map(hoja)}
+          </div>
+        )
+      )}
     </section>
   );
 }

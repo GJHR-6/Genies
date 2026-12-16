@@ -2,6 +2,10 @@
 
 Lista de dudas pendientes al repasar el sistema (actualizada el 10 de diciembre de 2026). Al lado de cada una: cómo quedó mientras tanto en la app.
 
+## Pendiente (15 dic)
+
+- **Chocolate frío**: la dueña tiene dudas de cómo manejarlo (son 4 postres de esa masa: chocoalemán, chococrema, selva negra y chocoalmendra). Lo revisa y avisa. Hoy: en la hoja de Kenia salen juntos por tamaño (CHOCOLATE FRÍO 6 / 8); en el cuadro completo, por separado; los decora Jenny uno por uno.
+
 ## Mensaje del 10 de diciembre (para preguntar en persona)
 
 1. **Red velvet, 3 leches y croissant: decoración.** Hoy no están marcados como «lleva decoración». Por eso lo que se produce no pasa solo a DEC, y en el croissant la decoración no se resta del RESTANTE. ¿Se marcan los tres (RED VELVET (6), 3 LECHES GRANDE y PEQUEÑO, CROISSANT)?
