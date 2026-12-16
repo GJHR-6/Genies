@@ -23,7 +23,7 @@ const dia = {
 const tiendas = [{ id: 20 }, { id: 30 }];
 
 describe("filaHojaCompleta", () => {
-  it("pastel con decoración: INV = deco + sin deco; SALDO = INV + CM − mandar", () => {
+  it("pastel con decoración: INV = deco + sin deco; SALDO = INV − mandar (el CM no suma)", () => {
     const f = filaHojaCompleta(dia, { id: 1, lleva_decoracion: true }, tiendas);
     expect(f.deco).toBe(8);
     expect(f.sinDeco).toBe(6);
@@ -32,7 +32,7 @@ describe("filaHojaCompleta", () => {
       { sucursalId: 20, mandar: 5, cm: null, sugerido: 9, ajustado: false, arrastre: 0 },
       { sucursalId: 30, mandar: 4, cm: 2, sugerido: 4, ajustado: false, arrastre: 0 },
     ]);
-    expect(f.saldo).toBe(14 + 2 - 5 - 4);
+    expect(f.saldo).toBe(14 - 5 - 4);
   });
 
   it("lo que se manda: ajuste del admin > pedido > nada", () => {
@@ -41,7 +41,7 @@ describe("filaHojaCompleta", () => {
     expect(aMandar(conAjuste, "1-30")).toEqual({ mandar: 4, ajustado: false, arrastre: 0 });
     expect(aMandar(conAjuste, "3-20")).toEqual({ mandar: null, ajustado: false, arrastre: 0 });
     const f = filaHojaCompleta(conAjuste, { id: 1, lleva_decoracion: true }, tiendas);
-    expect(f.saldo).toBe(14 + 2 - 0 - 4);
+    expect(f.saldo).toBe(14 - 0 - 4);
   });
 
   it("sin decoración: el inventario de Principal va en DECO", () => {

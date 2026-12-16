@@ -11,7 +11,8 @@ import type { SugeridosDelDia } from "@/lib/sugeridos";
  *  - Por tienda: lo que se manda = el PEDIDO que anotó la tienda (o el
  *    ajuste del admin), su sugerido de referencia y CM (su cambio de hoy).
  *    Sin pedido no se manda nada.
- *  - SALDO (de CM / Principal) = INV/TOTAL + Σ CM − Σ lo que se manda.
+ *  - SALDO = INV/TOTAL − Σ lo que se manda (16 dic, pedido de la dueña:
+ *    el CM ya no suma; antes, como el Excel, era INV/TOTAL + Σ CM − Σ mandar).
  *    Negativo = falta producto.
  */
 export type FilaHojaCompleta = {
@@ -65,7 +66,7 @@ export function filaHojaCompleta(
     const celda = dia.celdas[clave];
     const { mandar, ajustado, arrastre } = aMandar(dia, clave);
     const cm = dia.cambios[clave] ?? null;
-    saldo += (cm ?? 0) - (mandar ?? 0);
+    saldo -= mandar ?? 0;
     return { sucursalId: t.id, mandar, cm, sugerido: celda ? celda.sugerido : null, ajustado, arrastre };
   });
 
