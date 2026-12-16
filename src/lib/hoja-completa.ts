@@ -96,7 +96,9 @@ export function aMandar(
 }
 
 /** Secciones de masa que llevan fila de total al final (como en el Excel). */
-export const SECCIONES_CON_TOTAL = ["VAINILLA", "CHOCOLATE", "MIXTO"];
+// FRIO VAINILLA y FRIO CHOCOLATE (16 dic, pedido de la dueña): como la
+// sección CHOCOLATE, con su total de masa y libras por batida.
+export const SECCIONES_CON_TOTAL = ["VAINILLA", "CHOCOLATE", "MIXTO", "FRIO VAINILLA", "FRIO CHOCOLATE"];
 
 /** Las porciones no entran en el total de la sección. */
 export function cuentaEnTotalSeccion(producto: { nombre: string }): boolean {

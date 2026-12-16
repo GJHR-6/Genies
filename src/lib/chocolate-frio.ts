@@ -1,12 +1,12 @@
 /**
  * Hoja de producción de cada área (10 dic, pedido de la dueña): los pasteles
- * de chocolate de repostería fría (chocoalemán, chococrema, selva negra y
- * chocoalmendra) son la misma masa, así que en la hoja de la pastelera salen
+ * de chocolate frío (chocoalemán, chococrema y selva negra; chocoalmendra va
+ * aparte desde el 16 dic) son la misma masa, así que en la hoja de la pastelera salen
  * juntos por tamaño: «CHOCOLATE FRÍO 6» y «CHOCOLATE FRÍO 8», con sus
  * batidas y su mínimo sumados. En el cuadro completo siguen por separado.
  */
 
-const CHOCOLATE_FRIO = /^(CHOCOALEMAN|CHOCOCREMA|SELVA NEGRA|CHOCOALMENDRA)\s+(\d+)$/i;
+const CHOCOLATE_FRIO = /^(CHOCOALEMAN|CHOCOCREMA|SELVA NEGRA)\s+(\d+)$/i;
 
 /** Tamaño (6, 8…) si el producto es de chocolate frío; si no, null. */
 export function tamanoChocolateFrio(nombre: string): string | null {
