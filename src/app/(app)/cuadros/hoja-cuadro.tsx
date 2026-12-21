@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Aviso } from "@/components/encabezado-seccion";
-import type { CeldaSugerido, ProductoSugerido } from "@/lib/sugeridos";
+import { datosDeFilaNueva, type CeldaSugerido, type ProductoSugerido } from "@/lib/sugeridos";
 import {
   SECCIONES_CON_TOTAL,
   cuentaEnTotalSeccion,
@@ -331,8 +331,13 @@ export function HojaCuadro({ fecha, productos, sucursales, celdas: celdasProp, p
       ingreso: 0,
       devolucion: 0,
       pedido: 0,
-      decorado: 0,
-      sin_decorar: 0,
+      ...datosDeFilaNueva(sucursalId, productoId, {
+        principalId: principal.id,
+        decorado,
+        sinDecorar,
+        restante,
+        noDecorarUltima: [...noDecorarUltima],
+      }),
       ...cambios,
       updated_at,
       updated_by,

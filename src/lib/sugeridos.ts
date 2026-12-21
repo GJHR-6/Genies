@@ -100,6 +100,27 @@ export function totalesPorProducto(
   return resultado;
 }
 
+/** Lo de Principal que se está viendo hoy (el domingo puede venir del sábado). */
+export type VistaPrincipal = Pick<
+  SugeridosDelDia,
+  "principalId" | "decorado" | "sinDecorar" | "restante" | "noDecorarUltima"
+>;
+
+/**
+ * Datos con los que nace la fila de un producto que todavía no existe. La de
+ * Principal tiene que nacer con lo que se ve en pantalla: el domingo eso
+ * viene de la fila del sábado, y una fila nueva en 0 la taparía.
+ */
+export function datosDeFilaNueva(sucursalId: number, productoId: number, vista: VistaPrincipal) {
+  if (sucursalId !== vista.principalId) return { decorado: 0, sin_decorar: 0 };
+  return {
+    decorado: vista.decorado[productoId] ?? 0,
+    sin_decorar: vista.sinDecorar[productoId] ?? 0,
+    restante: vista.restante[productoId] ?? null,
+    no_decorar_ultima: vista.noDecorarUltima.includes(productoId),
+  };
+}
+
 export type ReglaSugerido = {
   producto_id: number;
   sucursal_id: number;

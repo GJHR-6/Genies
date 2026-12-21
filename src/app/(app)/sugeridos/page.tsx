@@ -37,6 +37,7 @@ export default async function SugeridosPage() {
       productos={dia.productos}
       sucursales={dia.sucursales}
       celdasIniciales={dia.celdas}
+      principal={dia}
     />
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { totalesPorProducto, type ProductoSugerido } from "./sugeridos";
+import { datosDeFilaNueva, totalesPorProducto, type ProductoSugerido } from "./sugeridos";
 
 const producto = (id: number, lleva_decoracion: boolean): ProductoSugerido => ({
   id,
@@ -64,5 +64,38 @@ describe("totalesPorProducto", () => {
     });
     expect(t.get(1)?.total).toBe(7);
     expect(t.get(1)?.aProducir).toBe(7);
+  });
+});
+
+describe("datosDeFilaNueva", () => {
+  // Domingo: lo que se ve de Principal viene de la fila del sábado.
+  const vista = {
+    principalId: 1,
+    decorado: { 10: 17 },
+    sinDecorar: { 10: 21 },
+    restante: { 10: 4 },
+    noDecorarUltima: [10],
+  };
+
+  it("la fila nueva de Principal nace con lo que se está viendo", () => {
+    expect(datosDeFilaNueva(1, 10, vista)).toEqual({
+      decorado: 17,
+      sin_decorar: 21,
+      restante: 4,
+      no_decorar_ultima: true,
+    });
+  });
+
+  it("sin nada anotado nace vacía", () => {
+    expect(datosDeFilaNueva(1, 11, vista)).toEqual({
+      decorado: 0,
+      sin_decorar: 0,
+      restante: null,
+      no_decorar_ultima: false,
+    });
+  });
+
+  it("una tienda no hereda lo de Principal", () => {
+    expect(datosDeFilaNueva(2, 10, vista)).toEqual({ decorado: 0, sin_decorar: 0 });
   });
 });
