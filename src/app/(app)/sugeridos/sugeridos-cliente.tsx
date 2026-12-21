@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Aviso, EncabezadoSeccion } from "@/components/encabezado-seccion";
 import { GRUPO_HOY } from "@/lib/grupos";
-import type { CeldaSugerido } from "@/lib/sugeridos";
+import { datosDeFilaNueva, type CeldaSugerido, type VistaPrincipal } from "@/lib/sugeridos";
 
 type Producto = {
   id: number;
@@ -23,6 +23,7 @@ type Props = {
   productos: Producto[];
   sucursales: Sucursal[];
   celdasIniciales: Record<string, CeldaSugerido>;
+  principal: VistaPrincipal;
 };
 
 export function SugeridosCliente({
@@ -31,6 +32,7 @@ export function SugeridosCliente({
   productos,
   sucursales,
   celdasIniciales,
+  principal,
 }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [celdas, setCeldas] =
@@ -75,8 +77,7 @@ export function SugeridosCliente({
           ingreso: 0,
           devolucion: 0,
           pedido: 0,
-          decorado: 0,
-          sin_decorar: 0,
+          ...datosDeFilaNueva(vars.sucursalId, vars.productoId, principal),
           sugerido_override: vars.valor,
           updated_at: new Date().toISOString(),
           updated_by: user?.id ?? null,
