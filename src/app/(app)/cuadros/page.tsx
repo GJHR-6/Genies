@@ -320,7 +320,7 @@ export default async function CuadrosPage({
               {Array.from({ length: porDia }, (_, i) => (
                 <td
                   key={i}
-                  className={`${borde} h-8 w-10 print:h-6 px-1 text-right tabular-nums ${n === hoySemana ? `${hoyClase} ${clase}` : OTRO_DIA}`}
+                  className={`${borde} h-8 w-10 print:h-5 px-1 text-right tabular-nums ${n === hoySemana ? `${hoyClase} ${clase}` : OTRO_DIA}`}
                 >
                   {n === hoySemana && hoy ? hoy[i] : null}
                 </td>
@@ -339,7 +339,7 @@ export default async function CuadrosPage({
         >
           <header
             className={cn(
-              "mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:border-black",
+              "mb-3 flex items-baseline justify-between gap-2 border-b pb-2 print:mb-2 print:border-black print:pb-1",
               // En la página compartida (dos columnas) el día va debajo del título.
               cuadro.juntas && "print:flex-col print:gap-0"
             )}
@@ -362,7 +362,7 @@ export default async function CuadrosPage({
             </div>
           </header>
           <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[900px] border-collapse text-sm print:w-auto print:min-w-0 print:text-xs">
+          <table className="w-full min-w-[900px] border-collapse text-sm print:w-auto print:min-w-0 print:text-xs print:[&_tbody_td]:leading-5">
             <thead>
               <tr>
                 <th rowSpan={2} className={`${borde} w-16 px-1 py-1 text-center font-semibold uppercase`}>
@@ -407,7 +407,7 @@ export default async function CuadrosPage({
               {secciones.map((seccion) => (
                 <Fragment key={seccion.nombre}>
                   <tr className="bg-muted print:bg-black/25 [print-color-adjust:exact]">
-                    <td colSpan={3 + DIAS_SEMANA.length * porDia} className={`${borde} py-0.5 px-2 text-xs font-bold uppercase tracking-wide`}>
+                    <td colSpan={3 + DIAS_SEMANA.length * porDia} className={`${borde} py-0.5 print:py-0 px-2 text-xs font-bold uppercase tracking-wide`}>
                       {seccion.nombre}
                     </td>
                   </tr>
@@ -419,7 +419,7 @@ export default async function CuadrosPage({
                       className={cn(
                         "[print-color-adjust:exact]",
                         total
-                          ? "bg-muted/60 font-semibold print:bg-black/10"
+                          ? "bg-muted/60 font-semibold print:hidden"
                           : i % 2 === 1 && "bg-secondary/40 print:bg-black/[0.12]"
                       )}
                     >
@@ -437,7 +437,7 @@ export default async function CuadrosPage({
                     </tr>
                   ))}
                   {secciones.length > 1 && seccion.filas.length > 1 && (
-                    <tr>
+                    <tr className="print:hidden">
                       <td className={borde} />
                       <td className={`${borde} px-2 text-xs font-bold first-letter:uppercase`}>
                         Total {seccion.nombre.toLowerCase()}
@@ -452,15 +452,18 @@ export default async function CuadrosPage({
                 </Fragment>
               ))}
               {Array.from({ length: RENGLONES_EXTRA }, (_, i) => (
-                <tr key={`extra-${i}`}>
-                  <td className={`${borde} h-8 print:h-6`} />
+                // Decoración no los imprime: con ellos se pasaba a otra hoja.
+                <tr key={`extra-${i}`} className={cn(esDecoracion && "print:hidden")}>
+                  <td className={`${borde} h-8 print:h-5`} />
                   <td className={borde} />
                   {celdasDias(null)}
                   <td className={`${borde} ${CHECK}`} />
                 </tr>
               ))}
             </tbody>
-            <tfoot>
+            {/* Los totales (por sección y del cuadro) solo se ven en pantalla:
+                impresos gastaban hojas (21 dic, pedido de la dueña). */}
+            <tfoot className="print:hidden">
               <tr className="font-bold">
                 <td className={borde} />
                 <td className={`${borde} px-2 py-1`}>Total</td>
