@@ -1,7 +1,7 @@
 import { obtenerPerfil } from "@/lib/supabase/perfil";
 import { createClient } from "@/lib/supabase/server";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
-import { diaProduccionAnterior } from "@/lib/no-enviados";
+import { ultimoDiaConDatos } from "@/lib/dia-anterior";
 import { diaSemana } from "@/lib/sugeridos";
 import { CapturaCliente } from "./captura-cliente";
 
@@ -24,6 +24,7 @@ export default async function CapturaPage() {
   const supabase = await createClient();
   const fecha = hoyTegucigalpa();
   const sucursalId = perfil.sucursalId;
+  const anterior = await ultimoDiaConDatos(supabase, fecha);
 
 
   const [productosRes, movimientosRes, previosRes, cierreRes, sucursalRes, noEnviadosRes, reglasRes] =
@@ -66,7 +67,7 @@ export default async function CapturaPage() {
         .select("id, fecha, cantidad, productos(nombre, tamano)")
         .eq("sucursal_id", sucursalId)
         .is("enviado_at", null)
-        .eq("fecha", diaProduccionAnterior(fecha))
+        .eq("fecha", anterior)
         .order("fecha"),
       // Objetivos de esta tienda, para mostrar el sugerido de cada producto.
       supabase
