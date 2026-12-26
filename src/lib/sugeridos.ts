@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/types";
 import { ordenarSucursales } from "./orden-sucursales";
-import { arrastre as sumarArrastre, diaProduccionAnterior } from "./no-enviados";
+import { arrastre as sumarArrastre } from "./no-enviados";
+import { ultimoDiaConDatos } from "./dia-anterior";
 import { diaAnterior } from "./fechas";
 
 export type CeldaSugerido = {
@@ -171,7 +172,10 @@ export async function cargarSugeridosDelDia(
   const dow = diaSemana(fecha);
   // Domingo (1 dic 2026): Principal no abre; lo suyo sale de lo que anotó
   // el sábado (si ese domingo no tiene fila propia del producto).
-  const sabado = dow === 0 ? diaAnterior(fecha) : null;
+  // Feriado (25 dic 2026): si ayer nadie anotó, el último día con datos hace
+  // de «sábado» y hoy se ve como un lunes después de domingo.
+  const anterior = await ultimoDiaConDatos(supabase, fecha);
+  const sabado = dow === 0 || anterior !== diaAnterior(fecha) ? anterior : null;
   const fechasPrincipal = sabado ? [fecha, sabado] : [fecha];
 
   const [productosRes, sucursalesRes, reglasRes, sugeridosRes, principalRes, cambiosRes, arrastreRes] =
@@ -214,7 +218,7 @@ export async function cargarSugeridosDelDia(
       supabase
         .from("no_enviados")
         .select("producto_id, sucursal_id, cantidad, enviado_at")
-        .eq("fecha", diaProduccionAnterior(fecha))
+        .eq("fecha", anterior)
         .is("enviado_at", null),
     ]);
 

@@ -4,7 +4,8 @@ import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
 import { cargarSugeridosDelDia, type SugeridosDelDia } from "@/lib/sugeridos";
 import { aMandar } from "@/lib/hoja-completa";
 import { ordenarProductos } from "@/lib/orden-productos";
-import { diaProduccionAnterior, type NoEnviado } from "@/lib/no-enviados";
+import { ultimoDiaConDatos } from "@/lib/dia-anterior";
+import type { NoEnviado } from "@/lib/no-enviados";
 import { Aviso, EncabezadoSeccion } from "@/components/encabezado-seccion";
 import { GRUPO_HOY } from "@/lib/grupos";
 import { EnviosCliente, type TiendaEnvio } from "./envios-cliente";
@@ -15,7 +16,7 @@ export default async function EnviosPage() {
   const [supabase, perfil] = await Promise.all([createClient(), obtenerPerfil()]);
   const fecha = hoyTegucigalpa();
   // Lo que no salió el día con producción anterior se suma hoy (19 nov).
-  const anterior = diaProduccionAnterior(fecha);
+  const anterior = await ultimoDiaConDatos(supabase, fecha);
 
   let dia: SugeridosDelDia;
   let registros: NoEnviado[];

@@ -11,7 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { obtenerPerfil } from "@/lib/supabase/perfil";
 import { hoyTegucigalpa, formatoLargo } from "@/lib/fechas";
-import { diaProduccionAnterior } from "@/lib/no-enviados";
+import { ultimoDiaConDatos } from "@/lib/dia-anterior";
 import { noAbre } from "@/lib/dias-cerrados";
 import { GRUPO_HOY, type ClaveHoy } from "@/lib/grupos";
 import { pasoDelDia, saludo } from "@/lib/paso-del-dia";
@@ -26,6 +26,7 @@ export default async function HoyPage() {
   const supabase = await createClient();
   const perfil = await obtenerPerfil();
   const fecha = hoyTegucigalpa();
+  const anterior = await ultimoDiaConDatos(supabase, fecha);
 
   const [sucursales, cierres, ajustes, noEnviados] = await Promise.all([
     supabase.from("sucursales").select("id, nombre, es_principal").eq("activa", true),
@@ -39,7 +40,7 @@ export default async function HoyPage() {
     supabase
       .from("no_enviados")
       .select("sucursal_id")
-      .eq("fecha", diaProduccionAnterior(fecha))
+      .eq("fecha", anterior)
       .is("enviado_at", null),
   ]);
 
